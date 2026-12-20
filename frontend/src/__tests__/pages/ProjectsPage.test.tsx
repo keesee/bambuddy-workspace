@@ -70,6 +70,19 @@ describe('ProjectsPage', () => {
       });
     });
 
+    it('exposes the populated project title and progress as native controls', async () => {
+      server.use(http.get('/api/v1/projects/', () => HttpResponse.json([
+        { ...mockProjects[0], target_count: 12 },
+      ])));
+      render(<ProjectsPage />);
+
+      const card = await screen.findByRole('article');
+      expect(within(card).getByRole('button', { name: 'Functional Parts' })).toBeEnabled();
+      const progress = within(card).getByRole('progressbar', { name: /plates/i });
+      expect(progress).toHaveAttribute('value', '10');
+      expect(progress).toHaveAttribute('max', '12');
+    });
+
     it('opens the selected card’s label dialog without navigating', async () => {
       const user = userEvent.setup();
       const previousPath = window.location.pathname;
@@ -542,6 +555,8 @@ describe('ProjectsPage', () => {
       expect(badgeFor('Completed')).toHaveTextContent('1');
       expect(badgeFor('Archived')).toHaveTextContent('2');
       expect(badgeFor('All')).toHaveTextContent('4');
+      expect(screen.getByRole('button', { name: /^Active/ })).toHaveAttribute('aria-pressed', 'true');
+      expect(screen.getByRole('button', { name: /^Completed/ })).toHaveAttribute('aria-pressed', 'false');
     });
 
     it('keeps the same counts after switching tabs', async () => {

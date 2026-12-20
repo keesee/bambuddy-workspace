@@ -395,3 +395,29 @@
   .workspace-file-actions .workspace-tools-panel { inset-inline: auto -18px; }
   .workspace-segmented > button { min-height: 36px; }
 }
+
+.workspace-project-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-workspace);
+  background: var(--bg-secondary);
+  cursor: pointer;
+}
+.workspace-project-card:hover { border-color: var(--text-tertiary); }
+.workspace-project-card-body { padding: 12px; }
+.workspace-project-card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; margin-block-end: 12px; }
+.workspace-project-name { display: flex; align-items: baseline; gap: 5px; min-width: 0; font-size: .875rem; font-weight: 650; }
+.workspace-project-name > button { text-align: start; min-width: 0; overflow-wrap: anywhere; }
+.workspace-project-name > button:hover { text-decoration: underline; }
+.workspace-project-name > button:focus-visible { outline: 2px solid var(--workspace-focus); outline-offset: 1px; }
+.workspace-project-swatch { flex: 0 0 6px; height: 6px; border-radius: 50%; }
+.workspace-project-children { min-width: 0; padding-inline-start: clamp(7px, 1vw, 13px); border-inline-start: 1px solid var(--border-color); }
+.workspace-project-progress { display: block; appearance: none; width: 100%; height: 4px; border: 0; background: var(--bg-tertiary); color: var(--workspace-action); }
+.workspace-project-progress::-webkit-progress-bar { background: var(--bg-tertiary); }
+.workspace-project-progress::-webkit-progress-value { background: var(--workspace-action); }
+.workspace-project-progress::-moz-progress-bar { background: var(--workspace-action); }
+.workspace-project-progress[data-complete="true"]::-webkit-progress-value { background: var(--status-ok); }
+.workspace-project-progress[data-complete="true"]::-moz-progress-bar { background: var(--status-ok); }
+.workspace-project-filters > button { max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; }
+.workspace-project-filters > button > svg { flex: none; }

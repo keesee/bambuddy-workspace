@@ -584,23 +584,10 @@ function ProjectCard({ project, parentName, onClick, onEdit, onLabel, onDelete, 
   const statusConfig = getStatusConfig();
 
   return (
-    <div
-      className="group relative bg-gradient-to-br from-bambu-card to-bambu-dark-secondary rounded-xl border border-bambu-dark-tertiary hover:border-bambu-green/50 hover:shadow-lg hover:shadow-bambu-green/5 transition-all duration-300 cursor-pointer overflow-hidden"
-      onClick={onClick}
-    >
-      {/* Color accent bar with glow */}
-      <div
-        className="absolute top-0 left-0 w-1.5 h-full"
-        style={{
-          backgroundColor: project.color || '#6b7280',
-          boxShadow: `0 0 12px ${project.color || '#6b7280'}40`
-        }}
-      />
-
-      <div className="p-5 pl-6">
-        {/* Header */}
-        <div className="flex items-start justify-between mb-4">
-          <div className="flex items-center gap-3 min-w-0 flex-1">
+    <article className="workspace-project-card group" onClick={onClick}>
+      <div className="workspace-project-card-body">
+        <header className="workspace-project-card-heading">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
             {project.cover_image_filename ? (
               // #1155: cover photo replaces the status-icon box. The thumbnail
               // itself stays small so the card layout doesn't shift; on hover
@@ -620,7 +607,10 @@ function ProjectCard({ project, parentName, onClick, onEdit, onLabel, onDelete, 
             )}
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="font-semibold text-white truncate">{project.name}</h3>
+                <h3 className="workspace-project-name">
+                  <span className="workspace-project-swatch" style={{ backgroundColor: project.color ?? 'var(--text-muted)' }} aria-hidden="true" />
+                  <button type="button" onClick={(event) => { event.stopPropagation(); onClick(); }}>{project.name}</button>
+                </h3>
                 {project.url && (
                   <a
                     href={project.url}
@@ -787,7 +777,7 @@ function ProjectCard({ project, parentName, onClick, onEdit, onLabel, onDelete, 
               document.body,
             )}
           </div>
-        </div>
+        </header>
 
         {/* Progress section - show for all projects */}
         <div className="mb-4">
@@ -802,18 +792,13 @@ function ProjectCard({ project, parentName, onClick, onEdit, onLabel, onDelete, 
                       {project.archive_count} / {project.target_count}
                     </span>
                   </div>
-                  <div className="h-2 bg-bambu-dark/80 rounded-full overflow-hidden backdrop-blur-sm">
-                    <div
-                      className="h-full transition-all duration-500 ease-out rounded-full relative"
-                      style={{
-                        width: `${Math.min(platesProgressPercent, 100)}%`,
-                        background: platesProgressPercent >= 100
-                          ? 'linear-gradient(90deg, #22c55e, #4ade80)'
-                          : `linear-gradient(90deg, ${project.color || '#6b7280'}, ${project.color || '#6b7280'}cc)`,
-                        boxShadow: `0 0 8px ${platesProgressPercent >= 100 ? '#22c55e' : project.color || '#6b7280'}60`
-                      }}
-                    />
-                  </div>
+                  <progress
+                    className="workspace-project-progress"
+                    data-complete={platesProgressPercent >= 100}
+                    aria-label={t('projects.plates')}
+                    value={Math.min(project.archive_count, project.target_count)}
+                    max={project.target_count}
+                  />
                 </div>
               )}
               {/* Parts progress */}
@@ -825,18 +810,13 @@ function ProjectCard({ project, parentName, onClick, onEdit, onLabel, onDelete, 
                       {project.completed_count} / {project.target_parts_count}
                     </span>
                   </div>
-                  <div className="h-2 bg-bambu-dark/80 rounded-full overflow-hidden backdrop-blur-sm">
-                    <div
-                      className="h-full transition-all duration-500 ease-out rounded-full relative"
-                      style={{
-                        width: `${Math.min(partsProgressPercent, 100)}%`,
-                        background: partsProgressPercent >= 100
-                          ? 'linear-gradient(90deg, #22c55e, #4ade80)'
-                          : `linear-gradient(90deg, ${project.color || '#6b7280'}, ${project.color || '#6b7280'}cc)`,
-                        boxShadow: `0 0 8px ${partsProgressPercent >= 100 ? '#22c55e' : project.color || '#6b7280'}60`
-                      }}
-                    />
-                  </div>
+                  <progress
+                    className="workspace-project-progress"
+                    data-complete={partsProgressPercent >= 100}
+                    aria-label={t('projects.parts')}
+                    value={Math.min(project.completed_count, project.target_parts_count)}
+                    max={project.target_parts_count}
+                  />
                 </div>
               )}
               {/* Failed count */}
@@ -913,7 +893,7 @@ function ProjectCard({ project, parentName, onClick, onEdit, onLabel, onDelete, 
 
         {/* Stats footer */}
         <div className="flex items-center justify-between pt-3 border-t border-bambu-dark-tertiary">
-          <div className="flex items-center gap-4 text-xs text-bambu-gray">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-bambu-gray">
             <div className="flex items-center gap-1.5" title={t('projects.printJobs')}>
               <Layers className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
               <span>{project.archive_count} {t('projects.plates')}</span>
@@ -938,7 +918,7 @@ function ProjectCard({ project, parentName, onClick, onEdit, onLabel, onDelete, 
           <ChevronRight className="w-4 h-4 text-bambu-gray/50 group-hover:text-bambu-gray transition-colors" />
         </div>
       </div>
-    </div>
+    </article>
   );
 }
 
@@ -1053,7 +1033,7 @@ export function ProjectsPage() {
     // following one would draw the same project over and over.
     const descended = new Set(seen).add(project.id);
     const children = (childrenByParent.get(project.id) || []).filter((c) => !descended.has(c.id));
-    if (children.length === 0) return <div key={project.id}>{card}</div>;
+    if (children.length === 0) return <div key={project.id} className="min-w-0">{card}</div>;
 
     const expanded = subProjectOverrides[project.id] ?? !collapseSubProjects;
 
@@ -1061,11 +1041,10 @@ export function ProjectsPage() {
       // A shut group is a card like any other, so it takes one grid cell
       // instead of a whole row of its own — folding a deep tree that still
       // spent a full-width row per parent would only halve the scrolling.
-      <div key={project.id} className={expanded ? 'col-span-full space-y-4' : 'space-y-4'}>
+      <div key={project.id} className={expanded ? 'col-span-full min-w-0 space-y-2' : 'min-w-0 space-y-2'}>
         {card}
         <div
-          className="ml-4 md:ml-8 pl-4 md:pl-6 border-l-2 rounded-l space-y-4"
-          style={{ borderColor: project.color || '#6b7280' }}
+          className="workspace-project-children space-y-2"
         >
           {/* The caption is the toggle rather than the card above it: clicking
               a card opens the project, and taking that over would surprise
@@ -1075,7 +1054,7 @@ export function ProjectsPage() {
             onClick={() => setSubProjectOverrides((prev) => ({ ...prev, [project.id]: !expanded }))}
             aria-expanded={expanded}
             title={expanded ? t('projects.collapseSubProjects') : t('projects.expandSubProjects')}
-            className="text-xs uppercase tracking-wide text-bambu-gray hover:text-white transition-colors flex items-center gap-1.5 max-w-full min-w-0"
+            className="text-xs text-bambu-gray hover:text-white transition-colors flex items-center gap-1.5 max-w-full min-w-0"
           >
             {expanded
               ? <ChevronDown className="w-3.5 h-3.5 flex-shrink-0" />
@@ -1094,7 +1073,7 @@ export function ProjectsPage() {
             </span>
           </button>
           {expanded && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {children.map((child) => renderProjectTree(child, depth + 1, descended))}
             </div>
           )}
@@ -1328,9 +1307,7 @@ export function ProjectsPage() {
               <Icon className="w-4 h-4" />
               <span>{label}</span>
               {projectCounts[key] > 0 && (
-                <span className={`text-xs px-1.5 py-0.5 rounded-full ${
-                  statusFilter === key ? 'bg-bambu-green/20 text-bambu-green' : 'bg-bambu-dark-tertiary'
-                }`}>
+                <span className="workspace-tab-count">
                   {projectCounts[key]}
                 </span>
               )}
@@ -1345,11 +1322,7 @@ export function ProjectsPage() {
             onClick={toggleCollapseDefault}
             aria-pressed={collapseSubProjects}
             title={collapseSubProjects ? t('projects.expandSubProjects') : t('projects.collapseSubProjects')}
-            className={`flex items-center gap-2 px-3 py-1.5 text-sm rounded-lg transition-colors ${
-              collapseSubProjects
-                ? 'bg-bambu-green/20 text-bambu-green'
-                : 'text-bambu-gray hover:text-white hover:bg-bambu-dark'
-            }`}
+            className="workspace-link-button"
           >
             <FolderTree className="w-4 h-4" />
             {t('common.collapse')}
