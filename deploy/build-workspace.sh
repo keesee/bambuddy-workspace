@@ -31,6 +31,7 @@ node=(docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp
 image_dir="$build_dir/image"
 install -d "$image_dir/backend/app/schemas"
 mv "$build_dir/static" "$image_dir/static"
+chmod -R a+rX "$image_dir/static"
 cp "$build_dir/backend/app/schemas/settings.py" "$image_dir/backend/app/schemas/"
 image="bambuddy-workspace:git-$commit"
 docker build --pull=false --label "org.opencontainers.image.revision=$commit" \

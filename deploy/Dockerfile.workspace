@@ -5,4 +5,4 @@ FROM ghcr.io/maziggy/bambuddy@sha256:8dfabc059864b353b277927d2cea31f10722b465d84
 # Keep the upstream runtime and previous asset hashes. The settings schema
 # aligns the server's presentation defaults with the workspace frontend.
 COPY static/ /app/static/
-COPY backend/app/schemas/settings.py /app/backend/app/schemas/settings.py
+COPY --chmod=0644 backend/app/schemas/settings.py /app/backend/app/schemas/settings.py
