@@ -48,21 +48,21 @@ describe('Button', () => {
       render(<Button>Primary</Button>);
 
       const button = screen.getByRole('button');
-      expect(button.className).toContain('bg-bambu-green');
+      expect(button.className).toContain('bg-workspace-action');
     });
 
     it('applies secondary variant styles', () => {
       render(<Button variant="secondary">Secondary</Button>);
 
       const button = screen.getByRole('button');
-      expect(button.className).toContain('bg-bambu-dark-tertiary');
+      expect(button.className).toContain('border-workspace-line');
     });
 
     it('applies danger variant styles', () => {
       render(<Button variant="danger">Danger</Button>);
 
       const button = screen.getByRole('button');
-      expect(button.className).toContain('bg-red-600');
+      expect(button.className).toContain('bg-red-700');
     });
 
     it('applies ghost variant styles', () => {
@@ -79,7 +79,7 @@ describe('Button', () => {
       render(<Button>Medium</Button>);
 
       const button = screen.getByRole('button');
-      expect(button.className).toContain('px-4');
+      expect(button.className).toContain('px-3.5');
       expect(button.className).toContain('py-2');
     });
 
@@ -130,7 +130,7 @@ describe('Button', () => {
 
     const button = screen.getByRole('button');
     expect(button.className).toContain('custom-class');
-    expect(button.className).toContain('bg-bambu-green'); // Still has default styles
+    expect(button.className).toContain('bg-workspace-action'); // Still has default styles
   });
 
   // Disabled styles test

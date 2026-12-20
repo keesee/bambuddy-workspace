@@ -11354,16 +11354,16 @@ export function PrintersPage() {
   );
 
   return (
-    <div className="p-4 md:p-8">
-      <div className="space-y-3 mb-6">
+    <div className="p-4 md:px-7 md:py-6">
+      <div className="mb-5 space-y-4">
         <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-3">
-            <PrinterIcon className="w-7 h-7 text-bambu-green" />
+          <h1 className="flex items-center gap-2.5 text-2xl font-semibold text-white">
+            <PrinterIcon className="h-5 w-5 shrink-0 text-bambu-gray-light" />
             {t('printers.title')}
           </h1>
           <StatusSummaryBar printers={printers} />
         </div>
-        <div ref={toolbarRef} className="relative flex items-center gap-2">
+        <div ref={toolbarRef} className="relative flex items-center gap-2 rounded-lg border border-workspace-line bg-bambu-dark-secondary p-1.5">
           {/* Only show search bar when printers exist */}
           {printers && printers.length > 0 && (
             <div className="relative min-w-0 flex-1">
@@ -11378,7 +11378,7 @@ export function PrintersPage() {
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={t('printers.search')}
                 aria-label={t('printers.search')}
-                className="w-full h-8 pl-9 pr-8 bg-bambu-dark border border-bambu-dark-tertiary rounded-lg text-white text-sm placeholder:text-bambu-gray/50 focus:outline-none focus:border-bambu-green"
+                className="w-full h-8 pl-9 pr-8 rounded-md border border-workspace-line bg-bambu-dark text-sm text-white placeholder:text-bambu-gray focus:outline-2 focus:-outline-offset-2 focus:outline-workspace-focus"
               />
               {search && (
                 <button

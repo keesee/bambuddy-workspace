@@ -107,6 +107,13 @@
   --color-bambu-gray: var(--text-muted);
   --color-bambu-gray-light: var(--text-secondary);
   --color-bambu-gray-dark: var(--text-tertiary);
+
+  --color-workspace-line: var(--border-color);
+  --color-workspace-chrome: var(--workspace-chrome);
+  --color-workspace-action: var(--workspace-action);
+  --color-workspace-action-hover: var(--workspace-action-hover);
+  --color-workspace-action-ink: var(--workspace-action-ink);
+  --color-workspace-focus: var(--workspace-focus);
 }
 
 /* ============================================
@@ -129,18 +136,25 @@ html {
   --status-warning: #f59e0b; /* amber-500 - always amber for warnings */
 
   /* Default light mode background (neutral) */
-  --bg-primary: #f5f5f5;
+  --bg-primary: #f6f8fa;
   --bg-secondary: #ffffff;
-  --bg-tertiary: #e5e5e5;
-  --text-primary: #1a1a1a;
-  --text-secondary: #4a4a4a;
-  --text-muted: #6b6b6b;
-  --text-tertiary: #808080;
-  --border-color: #d4d4d4;
+  --bg-tertiary: #e8edf1;
+  --text-primary: #202a31;
+  --text-secondary: #485760;
+  --text-muted: #57656e;
+  --text-tertiary: #70808b;
+  --border-color: #d8dfe4;
 
-  /* Default style (classic) */
-  --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  --glow-color: transparent;
+  /* Workspace chrome and commands are neutral. Printer and material states
+     continue to use the existing status and user accent palettes. */
+  --workspace-chrome: color-mix(in srgb, var(--bg-primary) 70%, var(--bg-tertiary));
+  --workspace-selection: var(--bg-tertiary);
+  --workspace-action: #303e48;
+  --workspace-action-hover: #435561;
+  --workspace-action-ink: #ffffff;
+  --workspace-focus: #456583;
+
+  --card-shadow: none;
 
   /* Tell the browser which appearance the page is in, so the parts of a form
      control it draws itself follow the theme.  Bambuddy themes by
@@ -170,15 +184,21 @@ html {
      palette is a dark one regardless of which background it picks. */
   color-scheme: dark;
 
-  --bg-primary: #1a1a1a;
-  --bg-secondary: #2d2d2d;
-  --bg-tertiary: #3d3d3d;
-  --text-primary: #ffffff;
-  --text-secondary: #a0a0a0;
-  --text-muted: #808080;
-  --text-tertiary: #4a4a4a;
-  --border-color: #3d3d3d;
-  --card-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  --bg-primary: #17191c;
+  --bg-secondary: #222529;
+  --bg-tertiary: #302f34;
+  --text-primary: #f1f2f3;
+  --text-secondary: #c1c6cb;
+  --text-muted: #a5adb5;
+  --text-tertiary: #87919a;
+  --border-color: #383f46;
+
+  --workspace-chrome: color-mix(in srgb, var(--bg-primary) 88%, black);
+  --workspace-selection: var(--bg-tertiary);
+  --workspace-action: #e1e7eb;
+  --workspace-action-hover: #f2f5f7;
+  --workspace-action-ink: #202a31;
+  --workspace-focus: #9bbce0;
 }
 
 /* ============================================
@@ -202,28 +222,17 @@ html {
 }
 
 .bg-cool {
-  --bg-primary: #f0f4f8;
-  --bg-secondary: #ffffff;
-  --bg-tertiary: #dce4ec;
-  --text-primary: #1a2530;
-  --text-secondary: #4a5568;
-  --text-muted: #6b7a8a;
-  --text-tertiary: #8a9aaa;
-  --border-color: #c8d4e0;
+  --bg-primary: #f1f5f8;
+  --bg-secondary: #fbfcfe;
+  --bg-tertiary: #e2e9ef;
+  --text-primary: #202d37;
+  --text-secondary: #475969;
+  --text-muted: #526575;
+  --text-tertiary: #6d8091;
+  --border-color: #ced9e2;
 }
 
 /* Dark mode backgrounds */
-.dark.bg-neutral {
-  --bg-primary: #1a1a1a;
-  --bg-secondary: #2d2d2d;
-  --bg-tertiary: #3d3d3d;
-  --text-primary: #ffffff;
-  --text-secondary: #a0a0a0;
-  --text-muted: #808080;
-  --text-tertiary: #4a4a4a;
-  --border-color: #3d3d3d;
-}
-
 .dark.bg-warm {
   --bg-primary: #1c1a18;
   --bg-secondary: #2e2a26;
@@ -236,14 +245,14 @@ html {
 }
 
 .dark.bg-cool {
-  --bg-primary: #181c20;
-  --bg-secondary: #262c32;
-  --bg-tertiary: #363e46;
-  --text-primary: #f0f4f8;
-  --text-secondary: #98a8b8;
-  --text-muted: #788898;
-  --text-tertiary: #4a5a6a;
-  --border-color: #363e46;
+  --bg-primary: #181d22;
+  --bg-secondary: #232a31;
+  --bg-tertiary: #313c46;
+  --text-primary: #edf2f5;
+  --text-secondary: #bdc9d3;
+  --text-muted: #a6b6c4;
+  --text-tertiary: #8295a6;
+  --border-color: #3a4650;
 }
 
 .dark.bg-oled {
@@ -306,20 +315,20 @@ html {
 
 /* Glow - accent-colored glow effects on cards */
 .style-glow {
-  --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.08), 0 0 25px color-mix(in srgb, var(--accent) 12%, transparent);
+  --card-shadow: 0 3px 12px color-mix(in srgb, var(--accent) 12%, transparent);
 }
 
 .dark.style-glow {
-  --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.5), 0 0 40px color-mix(in srgb, var(--accent) 15%, transparent);
+  --card-shadow: 0 4px 16px color-mix(in srgb, var(--accent) 13%, transparent);
 }
 
 /* Vibrant - dramatic deep shadows, more contrast */
 .style-vibrant {
-  --card-shadow: 0 8px 30px rgba(0, 0, 0, 0.15), 0 2px 8px rgba(0, 0, 0, 0.1);
+  --card-shadow: 0 3px 12px rgba(25, 39, 51, 0.10);
 }
 
 .dark.style-vibrant {
-  --card-shadow: 0 10px 40px rgba(0, 0, 0, 0.6), 0 4px 12px rgba(0, 0, 0, 0.4);
+  --card-shadow: 0 3px 12px rgba(0, 0, 0, 0.24);
 }
 
 /* ============================================
@@ -373,6 +382,41 @@ body {
 #root {
   min-height: 100vh;
 }
+
+.workspace-nav-item {
+  color: var(--text-secondary);
+}
+
+.workspace-nav-item:hover {
+  background-color: var(--workspace-selection);
+  color: var(--text-primary);
+}
+
+.workspace-nav-item[aria-current="page"] {
+  background-color: var(--workspace-selection);
+  box-shadow: inset 0 0 0 1px var(--border-color);
+  color: var(--text-primary);
+}
+
+.workspace-main h1 {
+  letter-spacing: -0.025em;
+}
+
+@layer base {
+  ::selection {
+    background-color: var(--workspace-action);
+    color: var(--workspace-action-ink);
+  }
+
+  :where(input, textarea) {
+    caret-color: var(--workspace-focus);
+  }
+
+  :where(.workspace-main td, .workspace-main time) {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
 
 /* Override text-white to be theme-aware */
 .text-white {

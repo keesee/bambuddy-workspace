@@ -620,11 +620,14 @@ export function Layout() {
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [handleKeyDown]);
 
+  const navLabelsVisible = isSidebarCompact || sidebarExpanded;
+  const navItemClassName = `workspace-nav-item flex items-center rounded-md text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-workspace-focus ${isSidebarCompact ? 'min-h-[44px]' : 'min-h-[36px]'} ${navLabelsVisible ? 'gap-2.5 px-3' : 'justify-center px-2'}`;
+
   return (
     <div className="flex min-h-screen">
       {/* Compact Header */}
       {isSidebarCompact && (
-        <header className="fixed top-0 left-0 right-0 z-40 h-14 bg-bambu-dark-secondary border-b border-bambu-dark-tertiary flex items-center px-4">
+        <header className="fixed top-0 left-0 right-0 z-40 h-14 bg-workspace-chrome border-b border-workspace-line flex items-center px-4">
           <button
             onClick={() => setMobileDrawerOpen(true)}
             className="p-2 -ml-2 rounded-lg hover:bg-bambu-dark-tertiary transition-colors"
@@ -635,7 +638,7 @@ export function Layout() {
           <img
             src={resolvedMode === 'dark' ? '/img/bambuddy_logo_dark_transparent.png' : '/img/bambuddy_logo_light.png'}
             alt="Bambuddy"
-            className="h-8 ml-3"
+            className="h-7 ml-3"
           />
           {/* A camera from any page (#2737), beside the bug report. */}
           <div className="ml-auto flex items-center">
@@ -667,24 +670,24 @@ export function Layout() {
 
       {/* Sidebar / Mobile Drawer */}
       <aside
-        className={`bg-bambu-dark-secondary border-r border-bambu-dark-tertiary flex flex-col transition-all duration-300 ${
+        className={`bg-workspace-chrome border-r border-workspace-line flex flex-col transition-all duration-300 ${
           isSidebarCompact
             ? `fixed inset-y-0 left-0 z-50 w-72 transform ${mobileDrawerOpen ? 'translate-x-0' : '-translate-x-full'}`
             : `fixed inset-y-0 left-0 z-30 ${sidebarExpanded ? 'w-64' : 'w-16'}`
         }`}
       >
         {/* Logo */}
-        <div className={`border-b border-bambu-dark-tertiary flex items-center justify-center ${isSidebarCompact || sidebarExpanded ? 'p-4' : 'p-2'}`}>
+        <div className={`h-16 shrink-0 border-b border-workspace-line flex items-center ${navLabelsVisible ? 'px-5' : 'justify-center p-2'}`}>
           <img
             src={resolvedMode === 'dark' ? '/img/bambuddy_logo_dark_transparent.png' : '/img/bambuddy_logo_light.png'}
             alt="Bambuddy"
-            className={isSidebarCompact || sidebarExpanded ? 'h-16 w-auto' : 'h-8 w-8 object-cover object-left'}
+            className={navLabelsVisible ? 'h-10 w-auto' : 'h-8 w-8 object-cover object-left'}
           />
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 p-2 overflow-y-auto">
-          <ul className="space-y-2">
+        <nav className="flex-1 px-2 py-3 overflow-y-auto">
+          <ul className="space-y-1">
             {orderedSidebarIds.map((id) => {
               const isExternal = isExternalSidebarItemId(id);
 
@@ -724,26 +727,20 @@ export function Layout() {
                         href={link.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className={`flex items-center ${isSidebarCompact || sidebarExpanded ? 'gap-3 px-4' : 'justify-center px-2'} py-3 rounded-lg transition-colors group text-bambu-gray-light hover:bg-bambu-dark-tertiary hover:text-white`}
-                        title={!isSidebarCompact && !sidebarExpanded ? link.name : undefined}
+                        className={navItemClassName}
+                        title={link.name}
                       >
                         {linkIcon}
-                        {(isSidebarCompact || sidebarExpanded) && <span>{link.name}</span>}
+                        {navLabelsVisible && <span className="min-w-0 truncate">{link.name}</span>}
                       </a>
                     ) : (
                       <NavLink
                         to={`/external/${link.id}`}
-                        className={({ isActive }) =>
-                          `flex items-center ${isSidebarCompact || sidebarExpanded ? 'gap-3 px-4' : 'justify-center px-2'} py-3 rounded-lg transition-colors group ${
-                            isActive
-                              ? 'bg-bambu-green text-white'
-                              : 'text-bambu-gray-light hover:bg-bambu-dark-tertiary hover:text-white'
-                          }`
-                        }
-                        title={!isSidebarCompact && !sidebarExpanded ? link.name : undefined}
+                        className={navItemClassName}
+                        title={link.name}
                       >
                         {linkIcon}
-                        {(isSidebarCompact || sidebarExpanded) && <span>{link.name}</span>}
+                        {navLabelsVisible && <span className="min-w-0 truncate">{link.name}</span>}
                       </NavLink>
                     )}
                   </li>
@@ -761,7 +758,7 @@ export function Layout() {
                 const showBadge = showQueueBadge || showUploadsBadge;
                 const showClearPlateDot = id === 'printers' && needsClearPlate;
 
-                const expanded = isSidebarCompact || sidebarExpanded;
+                const expanded = navLabelsVisible;
                 // The camera list from any page (#2737), on the row of the page
                 // the cameras belong to. The drawer's copy is not the one the C
                 // key opens: in the compact layout that is the header's.
@@ -778,7 +775,6 @@ export function Layout() {
                     <CameraLauncher
                       placement="side"
                       size={expanded ? 'sm' : 'xs'}
-                      onAccent={location.pathname === '/'}
                       {...(isSidebarCompact ? {} : { open: cameraListOpen, onOpenChange: setCameraListOpen })}
                     />
                   </div>
@@ -788,14 +784,8 @@ export function Layout() {
                   <li key={id} className={id === 'printers' ? 'relative group/printers' : undefined}>
                     <NavLink
                       to={to}
-                      className={({ isActive }) =>
-                        `flex items-center ${isSidebarCompact || sidebarExpanded ? 'gap-3 px-4' : 'justify-center px-2'} py-3 rounded-lg transition-colors group ${
-                          isActive
-                            ? 'bg-bambu-green text-white'
-                            : 'text-bambu-gray-light hover:bg-bambu-dark-tertiary hover:text-white'
-                        }`
-                      }
-                      title={!isSidebarCompact && !sidebarExpanded ? t(labelKey) : undefined}
+                      className={navItemClassName}
+                      title={t(labelKey)}
                     >
                       <div className="relative">
                         <Icon className="w-5 h-5 flex-shrink-0" />
@@ -810,7 +800,7 @@ export function Layout() {
                           </span>
                         )}
                       </div>
-                      {(isSidebarCompact || sidebarExpanded) && <span>{t(labelKey)}</span>}
+                      {navLabelsVisible && <span className={`min-w-0 truncate ${id === 'printers' ? 'pr-7' : ''}`}>{t(labelKey)}</span>}
                     </NavLink>
                     {cameraLauncher}
                   </li>
@@ -1063,7 +1053,7 @@ export function Layout() {
       </aside>
 
       {/* Main content */}
-      <main className={`flex-1 bg-bambu-dark overflow-auto transition-all duration-300 ${
+      <main className={`workspace-main flex-1 bg-bambu-dark overflow-auto transition-all duration-300 ${
         isSidebarCompact ? 'mt-14' : sidebarExpanded ? 'ml-64' : 'ml-16'
       }`}>
         {/* Debug logging indicator */}

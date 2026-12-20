@@ -1,0 +1,7 @@
+# Build frontend/static assets with npm run build from frontend/ first.
+# Use a build context containing the resulting static/ directory only.
+FROM ghcr.io/maziggy/bambuddy@sha256:8dfabc059864b353b277927d2cea31f10722b465d849857468e0ffa0f7f018e2
+
+# Keep the upstream backend, entrypoint, dependencies and previous hashed
+# assets for clients that still have the preceding HTML open.
+COPY static/ /app/static/

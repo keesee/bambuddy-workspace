@@ -21,7 +21,7 @@ describe('Card', () => {
   it('applies default styling classes', () => {
     const { container } = render(<Card>Content</Card>);
     expect(container.firstChild).toHaveClass('bg-bambu-dark-secondary');
-    expect(container.firstChild).toHaveClass('rounded-xl');
+    expect(container.firstChild).toHaveClass('rounded-[12px]');
     expect(container.firstChild).toHaveClass('border');
   });
 
@@ -49,8 +49,8 @@ describe('CardHeader', () => {
   it('applies border styling', () => {
     const { container } = render(<CardHeader>Header</CardHeader>);
     expect(container.firstChild).toHaveClass('border-b');
-    expect(container.firstChild).toHaveClass('px-6');
-    expect(container.firstChild).toHaveClass('py-4');
+    expect(container.firstChild).toHaveClass('px-5');
+    expect(container.firstChild).toHaveClass('py-3.5');
   });
 
   it('applies custom className', () => {
@@ -69,7 +69,7 @@ describe('CardContent', () => {
 
   it('applies padding styling', () => {
     const { container } = render(<CardContent>Content</CardContent>);
-    expect(container.firstChild).toHaveClass('p-6');
+    expect(container.firstChild).toHaveClass('p-5');
   });
 
   it('applies custom className', () => {
