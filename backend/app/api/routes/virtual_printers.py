@@ -43,7 +43,7 @@ class TailscaleStatusResponse(BaseModel):
 
 
 class VirtualPrinterCreate(BaseModel):
-    name: str = "Bambuddy"
+    name: str = "Print Hub"
     enabled: bool = False
     mode: str = "library"
     model: str | None = None

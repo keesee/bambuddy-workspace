@@ -548,7 +548,7 @@ def _refused_upload_hold_reason(printer_label: str, kind: FtpFailureKind | None)
     return f"{printer_label} is not accepting files — {_REFUSED_UPLOAD_TAIL}"
 
 
-_REFUSED_UPLOAD_TAIL = "Bambuddy will retry automatically"
+_REFUSED_UPLOAD_TAIL = "Print Hub will retry automatically"
 
 
 def _asks_nothing_new(waiting_reason: str) -> bool:

@@ -250,7 +250,7 @@ async def device_start(
 ):
     # 3DFP shows the name when the user approves and in their connected apps.
     host = request.url.hostname
-    device_name = f"Bambuddy on {host}" if host else "Bambuddy"
+    device_name = f"Print Hub on {host}" if host else "Print Hub"
     async with ThreeDfpClient() as client:
         try:
             data = await client.request_device_code(device_name)

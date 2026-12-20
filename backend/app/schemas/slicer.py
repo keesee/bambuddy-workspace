@@ -188,7 +188,7 @@ class SliceRequest(BaseModel):
         description=(
             "Dual-nozzle printers only. The 1-based slicer extruder each filament "
             "prints from, in the same plate-slot order as ``filament_presets`` "
-            "(for example ``[1, 2]``): 1 (left) or 2 (right), or 0 to let Bambuddy "
+            "(for example ``[1, 2]``): 1 (left) or 2 (right), or 0 to let Print Hub "
             "pick that filament's side. Sent to the slicer as ``--filament-map`` "
             "in Manual mode, which is the only place the CLI reads it from. "
             "``None``, or all 0, lets Bambuddy work one out from the spools loaded "

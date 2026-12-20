@@ -143,7 +143,7 @@ function CameraView({ onPoppedIn }: { onPoppedIn: () => void }) {
   // Update document title
   useEffect(() => {
     if (printer) {
-      document.title = `${printer.name} - Camera`;
+      document.title = `${printer.name} - Camera · Print Hub`;
     }
     return () => {
       document.title = 'Print Hub';

@@ -687,7 +687,7 @@ class PrinterManager:
             )
         except Exception as e:
             logger.warning(
-                "Failed to broadcast printer_status after Bambuddy-side state change for printer %d: %s",
+                "Failed to broadcast printer_status after Print Hub-side state change for printer %d: %s",
                 printer_id,
                 e,
             )

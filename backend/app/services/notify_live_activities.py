@@ -155,7 +155,7 @@ class PrintSnapshot:
         layer = f" · Layer {self.layer}/{self.layers}" if self.layers else ""
         progress = 0 if phase == "Preparing" else self.progress
         content = {
-            "title": printer_name.replace("\x00", "")[:80] or "Bambuddy",
+            "title": printer_name.replace("\x00", "")[:80] or "Print Hub",
             "body": self.fault
             if self.connected and self.fault and self.state in _RUNNING
             else f"{filename}{layer}"[:170],
@@ -206,7 +206,7 @@ class PrintSnapshot:
         content["metrics"] = None if self.fault else metrics or None
         button = _https_url(config.get("live_activity_button_url"))
         content["button"] = (
-            {"title": "Open Bambuddy", "url": button, "open": True} if button and len(button) <= 512 else None
+            {"title": "Open Print Hub", "url": button, "open": True} if button and len(button) <= 512 else None
         )
 
         # Notify adds timestamps when merging. Reserve 200 bytes for those;

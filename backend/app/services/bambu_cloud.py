@@ -86,7 +86,7 @@ _USER_AGENT = "Bambuddy/1.0 (+https://github.com/maziggy/bambuddy)"
 # we can surface an actionable message instead of "Invalid response from Bambu Cloud".
 _CF_INTERSTITIAL_USER_MESSAGE = (
     "Bambu Cloud is temporarily blocking automated requests from your network. "
-    "This is a Cloudflare protection on Bambu Lab's side, not a Bambuddy issue. "
+    "This is a Cloudflare protection on Bambu Lab's side, not a Print Hub issue. "
     "Please wait a few minutes and try again. If it persists, signing in to "
     "bambulab.com once from a browser on the same network usually clears the "
     "challenge."
@@ -151,7 +151,7 @@ _CAPTCHA_BODY_MARKERS = ("captchaid", "captcha", "robot")
 
 CAPTCHA_USER_MESSAGE = (
     "Bambu Cloud is challenging this network with a CAPTCHA before it will accept a sign-in, "
-    "and there is no way to answer it from Bambuddy. Your email and password are not the "
+    "and there is no way to answer it from Print Hub. Your email and password are not the "
     "problem. The block is tied to your public IP address and normally clears by itself within "
     "a few hours — retrying repeatedly extends it. To sign in now, use 'Use access token "
     "instead' and paste a token taken from a browser session."
@@ -497,7 +497,7 @@ class BambuCloudService:
             return False
         logger.warning(
             "Bambu Cloud is challenging this network with a CAPTCHA — not sending the sign-in to %s. "
-            "The challenge cannot be answered from Bambuddy and normally clears within a few hours.",
+            "The challenge cannot be answered from Print Hub and normally clears within a few hours.",
             origin,
         )
         return True

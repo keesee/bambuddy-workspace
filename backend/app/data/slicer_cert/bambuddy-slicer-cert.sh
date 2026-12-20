@@ -151,7 +151,7 @@ update_file() {
 		$sudo mv -f "$file.bambuddy-new" "$file"; then
 		rm -f "$tmp"
 		if [ -n "$drop" ]; then
-			echo "  replaced an older Bambuddy certificate: $file"
+			echo "  replaced an older Print Hub certificate: $file"
 		else
 			echo "  added: $file"
 		fi
@@ -169,7 +169,7 @@ update_file() {
 
 main() {
 	local files failed=0 found=0 file
-	echo "Bambuddy slicer certificate"
+	echo "Print Hub slicer certificate"
 	echo
 
 	files=$(find_cert_files | sort -u)
@@ -186,7 +186,7 @@ EOF
 		appimages=$(find "$HOME" -maxdepth 3 -type f \( -iname '*bambu*.appimage' -o -iname '*orca*.appimage' \) 2>/dev/null)
 		if [ -n "$appimages" ]; then
 			echo
-			echo "An AppImage can't be changed. To use one with Bambuddy, extract it once"
+			echo "An AppImage can't be changed. To use one with Print Hub, extract it once"
 			echo "and start the slicer from the extracted copy:"
 			echo "  ./<slicer>.AppImage --appimage-extract    (creates squashfs-root)"
 			echo "  bash $0                                    (run this script again)"

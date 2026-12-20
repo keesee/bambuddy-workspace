@@ -3946,7 +3946,7 @@ async def _run_migrations(conn):
                                  NULL, :remote_iface, '391800001', 0)
                         """),
                         {
-                            "name": "Bambuddy",
+                            "name": "Print Hub",
                             "enabled": old_enabled,
                             "mode": old_mode or "archive",
                             "model": old_model,
@@ -8141,11 +8141,22 @@ async def _migrate_clear_bug_report_emails(conn) -> None:
 
 async def seed_notification_templates():
     """Seed default notification templates if they don't exist."""
-    from sqlalchemy import select
+    from sqlalchemy import select, update
 
     from backend.app.models.notification_template import DEFAULT_TEMPLATES, NotificationTemplate
 
     async with async_session() as session:
+        # Upgrade the original built-in title while keeping customized templates.
+        await session.execute(
+            update(NotificationTemplate)
+            .where(
+                NotificationTemplate.event_type == "test",
+                NotificationTemplate.is_default.is_(True),
+                NotificationTemplate.title_template == "Bambuddy Test",
+            )
+            .values(title_template="{app_name} Test")
+        )
+
         # Get existing template event types
         result = await session.execute(select(NotificationTemplate.event_type))
         existing_types = {row[0] for row in result.fetchall()}

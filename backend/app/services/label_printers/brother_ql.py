@@ -627,7 +627,7 @@ def _test_image(config: LabelPrinterConfig) -> Image.Image:
     size = max(12, min(40, canvas_h // 5))
     title, body = _font(_FONT_BOLD, size), _font(_FONT, max(10, size * 2 // 3))
     draw.rectangle((2, 2, canvas_w - 3, canvas_h - 3), outline=0, width=3)
-    draw.text((16, 10), "Bambuddy test label", font=title, fill=0)
+    draw.text((16, 10), "Print Hub test label", font=title, fill=0)
     draw.text((16, 14 + size), f"{config.model}, {spec.tape_mm} mm tape", font=body, fill=0)
     draw.text((16, 18 + size + size * 2 // 3), date.today().isoformat(), font=body, fill=0)
     return image if across else image.transpose(Image.Transpose.ROTATE_90)

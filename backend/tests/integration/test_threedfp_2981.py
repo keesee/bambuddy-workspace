@@ -159,7 +159,7 @@ class TestConnecting:
         form = _form(request)
         assert form["client_id"] == "bambuddy"
         assert form["scope"] == "filaments:read spools:read spools:write"
-        assert form["device_name"].startswith("Bambuddy on ")
+        assert form["device_name"].startswith("Print Hub on ")
         assert request.headers["User-Agent"] == f"Bambuddy/{APP_VERSION}"
         # Auth is off: the pending code is in the settings table, under a key a
         # Git backup writes as a placeholder.

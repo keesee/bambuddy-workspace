@@ -64,16 +64,16 @@ _MAX_TEXT = 100_000
 _MAX_IMAGE = 5 * 1024 * 1024
 
 INSTRUCTIONS = (
-    "Bambuddy manages Bambu Lab 3D printers: live status, the print queue, the print archive, "
+    "Print Hub manages Bambu Lab 3D printers: live status, the print queue, the print archive, "
     "the file library and filament inventory. Start with printer_overview and queue_overview. "
-    "The other tools are Bambuddy's REST API routes, one tool per route; the API key in use decides "
+    "The other tools are Print Hub's REST API routes, one tool per route; the API key in use decides "
     "which ones are listed and the routes check it again on every call. Tools marked destructive "
     "act on a physical printer (start, stop, pause, heat, move, G-code) or change or delete data: "
     "confirm with the user before calling them."
 )
 
 
-_INTERNAL_ERROR = "Internal server error. The details are in the Bambuddy log."
+_INTERNAL_ERROR = "Internal server error. The details are in the Print Hub log."
 
 
 class _Unavailable(Exception):
@@ -90,7 +90,7 @@ class MCPEndpoint:
         self._server = Server(
             "bambuddy",
             version=APP_VERSION,
-            title="Bambuddy",
+            title="Print Hub",
             instructions=INSTRUCTIONS,
             on_list_tools=self._list_tools,
             on_call_tool=self._call_tool,

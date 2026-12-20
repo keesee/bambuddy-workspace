@@ -723,6 +723,7 @@ export function findMissingCodeKeys(sources, enKeys) {
 const SHOWN_PROPS = new Set(['title', 'placeholder', 'aria-label', 'alt', 'label']);
 const HARDCODED_ALLOWED = new Set([
   'Print Hub',
+  'Powered by Bambuddy',
   // product, brand and model names
   'AMS 2 Pro', 'AMS-HT', 'BIQU Panda Breath', 'Google', 'Panda Breath', 'Polymaker', 'Swagger UI',
   'Tasmota', 'X1 Carbon',

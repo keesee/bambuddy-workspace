@@ -1584,7 +1584,7 @@ def describe_upload_failure(failure: FtpFailure | None) -> str:
         )
     if failure.kind is FtpFailureKind.SESSIONS:
         return (
-            "The printer refused the connection: it has no file-transfer sessions left for Bambuddy "
+            "The printer refused the connection: it has no file-transfer sessions left for Print Hub "
             "(421 too many connections). Printers have been seen to keep this state until they are "
             "restarted, so if it does not clear within a few minutes, restart the printer."
         )
@@ -1596,13 +1596,13 @@ def describe_upload_failure(failure: FtpFailure | None) -> str:
         )
     if failure.kind is FtpFailureKind.COOLOFF:
         return (
-            "Bambuddy is holding off from this printer's file service after a recent failed TLS handshake, "
+            "Print Hub is holding off from this printer's file service after a recent failed TLS handshake, "
             "so the file was not sent. This clears on its own within a few minutes."
         )
     if failure.kind is FtpFailureKind.AUTH:
         return (
             "The printer refused the file transfer connection. If the printer's access code changed, "
-            "update it on Bambuddy's Printers page."
+            "update it on Print Hub's Printers page."
         )
     if failure.kind is FtpFailureKind.TIMEOUT:
         return (
@@ -1611,7 +1611,7 @@ def describe_upload_failure(failure: FtpFailure | None) -> str:
         )
     if failure.kind is FtpFailureKind.NOT_FOUND:
         return (
-            "The printer rejected the upload path (550). See the server log — this is a Bambuddy-side "
+            "The printer rejected the upload path (550). See the server log — this is a Print Hub-side "
             "problem, not something to fix on the printer."
         )
     return (

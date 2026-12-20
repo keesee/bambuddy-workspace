@@ -1937,7 +1937,7 @@ def _validate_external_path(path_str: str) -> Path:
         if _path_within(path, reserved):
             raise HTTPException(
                 status_code=400,
-                detail=f"Cannot mount Bambuddy-managed directory: {reserved}",
+                detail=f"Cannot mount Print Hub-managed directory: {reserved}",
             )
 
     if not any(_path_within(path, root) for root in allowed_roots):

@@ -184,7 +184,7 @@ function Update-CertFile([string]$Path) {
             Move-Item -LiteralPath $tmp -Destination $Path -Force
         }
         if ($replaced) {
-            Write-Line "  replaced an older Bambuddy certificate: $Path"
+            Write-Line "  replaced an older Print Hub certificate: $Path"
         } else {
             Write-Line "  added: $Path"
         }
@@ -219,14 +219,14 @@ function Install-Task {
     $principal = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
     $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Minutes 5)
     Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $triggers -Principal $principal -Settings $settings `
-        -Description 'Adds the Bambuddy certificate to Bambu Studio and OrcaSlicer again after a slicer update.' -Force | Out-Null
+        -Description 'Adds the Print Hub certificate to Bambu Studio and OrcaSlicer again after a slicer update.' -Force | Out-Null
 }
 
 $script:Log = ''
 $exitCode = 0
 try {
     if (-not $TestRoots -and -not (Test-Admin)) {
-        Write-Host 'Bambuddy needs administrator rights to change the slicers. Please confirm the prompt.'
+        Write-Host 'Print Hub needs administrator rights to change the slicers. Please confirm the prompt.'
         $elevated = @{ FilePath = $env:BAMBUDDY_SELF; Verb = 'RunAs' }
         if ($env:BAMBUDDY_ARGS) { $elevated.ArgumentList = $env:BAMBUDDY_ARGS }
         Start-Process @elevated
@@ -241,7 +241,7 @@ try {
         }
         Write-Line 'The automatic check is removed. The certificate stays in the slicers.'
     } else {
-        Write-Line 'Bambuddy slicer certificate'
+        Write-Line 'Print Hub slicer certificate'
         Write-Line ''
         $files = @(Find-CertFiles)
         $failed = $false

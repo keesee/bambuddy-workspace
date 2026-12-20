@@ -128,7 +128,7 @@ def test_renders_through_the_shared_templates():
     for template in ("box_62x29", "avery_l7160", SheetLayout("a4", 90, 29, 2, 9, top_mm=10, left_mm=10)):
         pdf = render_labels(template, data, draw=draw_project_label, subject="project", fields=ALL)
         assert pdf.startswith(b"%PDF")
-        assert b"Bambuddy project labels" in pdf
+        assert b"Print Hub project labels" in pdf
 
 
 def test_preview_png_is_the_label_size():

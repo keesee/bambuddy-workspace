@@ -1025,7 +1025,7 @@ async def apply_update(
             "is_ha_addon": True,
             "is_docker": True,
             "message": (
-                "Bambuddy is running as a Home Assistant addon. "
+                "Print Hub is running as a Home Assistant addon. "
                 "Updates are managed by the Home Assistant Supervisor "
                 "(Settings → Add-ons → Bambuddy → Update)."
             ),

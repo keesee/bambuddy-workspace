@@ -108,7 +108,7 @@ async def kiosk_bootstrap(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="python -m backend.app.cli",
-        description="Bambuddy administrative commands",
+        description="Print Hub administrative commands",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 

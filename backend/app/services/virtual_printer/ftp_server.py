@@ -142,7 +142,7 @@ class FTPSession:
         """Handle the FTP session."""
         try:
             # Send welcome banner
-            await self.send(220, "Bambuddy Virtual Printer FTP ready")
+            await self.send(220, "Print Hub Virtual Printer FTP ready")
 
             while True:
                 try:

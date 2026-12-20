@@ -154,7 +154,7 @@ function getSizeClasses(size: OverlaySize) {
         progressHeight: 'h-2',
         icon: 'w-3 h-3',
         gap: 'gap-2',
-        logoHeight: 'h-12',
+        brandSize: 'text-sm',
       };
     case 'large':
       return {
@@ -164,7 +164,7 @@ function getSizeClasses(size: OverlaySize) {
         progressHeight: 'h-4',
         icon: 'w-6 h-6',
         gap: 'gap-4',
-        logoHeight: 'h-24',
+        brandSize: 'text-xl',
       };
     case 'medium':
     default:
@@ -175,7 +175,7 @@ function getSizeClasses(size: OverlaySize) {
         progressHeight: 'h-3',
         icon: 'w-4 h-4',
         gap: 'gap-3',
-        logoHeight: 'h-16',
+        brandSize: 'text-base',
       };
   }
 }
@@ -322,7 +322,8 @@ export function StreamOverlayPage() {
 
   // Update document title
   useEffect(() => {
-    document.title = printer ? `${printer.name} - ${t('streamOverlay.title')}` : t('streamOverlay.title');
+    const overlayTitle = t('streamOverlay.title');
+    document.title = printer ? `${printer.name} - ${overlayTitle} · Print Hub` : `${overlayTitle} · Print Hub`;
     return () => {
       document.title = 'Print Hub';
     };
@@ -487,7 +488,7 @@ export function StreamOverlayPage() {
         />
       )}
 
-      {/* Channel branding above the Bambuddy mark. */}
+      {/* Channel branding above the workspace link. */}
       <div className="absolute top-4 right-4 z-10 flex flex-col items-end">
         {customLogo}
         <a
@@ -495,11 +496,7 @@ export function StreamOverlayPage() {
           target="_blank"
           rel="noopener noreferrer"
         >
-          <img
-            src="/img/bambuddy_logo_dark_transparent.png"
-            alt="Bambuddy"
-            className={`classic-overlay__logo ${sizes.logoHeight} object-contain drop-shadow-lg hover:scale-105 transition-transform`}
-          />
+          <span className={`classic-overlay__logo ${sizes.brandSize} font-semibold text-white drop-shadow`}>Print Hub</span>
         </a>
       </div>
 

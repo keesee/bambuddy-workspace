@@ -437,7 +437,7 @@ class NotificationService:
         """Build notification title and body from template."""
         # Add common variables
         variables["timestamp"] = datetime.now().strftime("%Y-%m-%d %H:%M")
-        variables["app_name"] = "Bambuddy"
+        variables["app_name"] = "Print Hub"
 
         template = await self._get_template(db, event_type)
         if not template:
@@ -477,7 +477,7 @@ class NotificationService:
         if db:
             title, message = await self._build_message_from_template(db, "test", {})
         else:
-            title = "Bambuddy Test"
+            title = "Print Hub Test"
             message = "This is a test notification. If you see this, notifications are working!"
 
         if provider_type == "notify" and not notify_supports_photos(config.get("device_id")):
@@ -764,7 +764,7 @@ class NotificationService:
         if _looks_like_cloudflare_challenge(response):
             return False, (
                 f"HTTP {response.status_code} — ntfy server is behind a Cloudflare "
-                "challenge. Bambuddy was served the JS challenge page instead of "
+                "challenge. Print Hub was served the JS challenge page instead of "
                 "reaching ntfy. Cloudflare cannot be solved from a backend; add a "
                 "Cloudflare security-skip rule for this hostname, disable Bot "
                 "Fight Mode, or front the server with Cloudflare Access using a "
@@ -1105,7 +1105,7 @@ class NotificationService:
                 msg = MIMEMultipart("related")
                 msg["From"] = from_email
                 msg["To"] = to_email
-                msg["Subject"] = f"[Bambuddy] {subject}"
+                msg["Subject"] = f"[Print Hub] {subject}"
 
                 alt = MIMEMultipart("alternative")
                 alt.attach(MIMEText(body, "plain"))
@@ -1134,7 +1134,7 @@ class NotificationService:
                 msg = MIMEMultipart()
                 msg["From"] = from_email
                 msg["To"] = to_email
-                msg["Subject"] = f"[Bambuddy] {subject}"
+                msg["Subject"] = f"[Print Hub] {subject}"
                 msg.attach(MIMEText(body, "plain"))
 
             add_required_headers(msg, from_email)

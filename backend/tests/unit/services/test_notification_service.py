@@ -4,12 +4,38 @@ Tests event-based notifications and toggle behavior.
 """
 
 import json
+from contextlib import asynccontextmanager
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
+from backend.app.core import database
 from backend.app.models.notification import NotificationProvider
+from backend.app.models.notification_template import NotificationTemplate
 from backend.app.services.notification_service import NotificationService
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("is_default, expected_title", [(True, "Print Hub Test"), (False, "Bambuddy Test")])
+async def test_existing_test_notification_branding(db_session, monkeypatch, is_default, expected_title):
+    @asynccontextmanager
+    async def use_test_session():
+        yield db_session
+
+    monkeypatch.setattr(database, "async_session", use_test_session)
+    db_session.add(
+        NotificationTemplate(
+            event_type="test",
+            name="Test Notification",
+            title_template="Bambuddy Test",
+            body_template="Keep this body.",
+            is_default=is_default,
+        )
+    )
+    await db_session.commit()
+    await database.seed_notification_templates()
+    title, body = await NotificationService()._build_message_from_template(db_session, "test", {})
+    assert (title, body) == (expected_title, "Keep this body.")
 
 
 class TestNotificationService:

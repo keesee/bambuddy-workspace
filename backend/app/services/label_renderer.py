@@ -852,7 +852,7 @@ def _render_single_label_pdf(
 
     buf = io.BytesIO()
     c = _new_canvas(buf, (page_w, page_h))
-    c.setTitle(f"Bambuddy {subject} labels ({_template_title(template)})")
+    c.setTitle(f"Print Hub {subject} labels ({_template_title(template)})")
 
     for data in data_list:
         (draw or _draw_label)(c, 0, 0, page_w, page_h, data, monochrome, fields)
@@ -919,7 +919,7 @@ def _render_sheet_pdf(
 
     buf = io.BytesIO()
     c = _new_canvas(buf, page_size)
-    c.setTitle(f"Bambuddy {subject} labels ({title})")
+    c.setTitle(f"Print Hub {subject} labels ({title})")
 
     per_page = layout.capacity
     if starting_position < 1 or starting_position > per_page:

@@ -21,7 +21,7 @@ DEFAULT_DISCOVERY_PREFIX = "homeassistant"
 DEVICE_ID_PREFIX = "bambuddy_"
 
 _ORIGIN = {
-    "name": "Bambuddy",
+    "name": "Print Hub",
     "sw_version": APP_VERSION,
     "support_url": "https://github.com/maziggy/bambuddy",
 }

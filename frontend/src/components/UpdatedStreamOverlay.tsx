@@ -110,12 +110,13 @@ export function UpdatedStreamOverlay(props: UpdatedStreamOverlayProps) {
         )}
         <div className="updated-overlay__logo flex flex-col items-end">
           {props.customLogo}
+          <strong>Print Hub</strong>
           <a
             href="https://github.com/maziggy/bambuddy"
             target="_blank"
             rel="noopener noreferrer"
           >
-            <img src="/img/bambuddy_logo_powered_by.png" alt="Bambuddy" />
+            <img src="/img/bambuddy_logo_powered_by.png" alt="Powered by Bambuddy" />
           </a>
         </div>
       </header>
