@@ -1,0 +1,28 @@
+{
+	admin off
+	auto_https disable_redirects
+}
+
+http://{$BAMBUDDY_LAN_HOST}:{$BAMBUDDY_HTTP_PORT} {
+	bind {$BAMBUDDY_LAN_HOST}
+	@wrong_host not header Host {$BAMBUDDY_LAN_HOST}:{$BAMBUDDY_HTTP_PORT}
+	respond @wrong_host 421
+	redir https://{$BAMBUDDY_LAN_HOST}:{$BAMBUDDY_HTTPS_PORT}{uri} 307
+}
+
+https://{$BAMBUDDY_LAN_HOST}:{$BAMBUDDY_HTTPS_PORT} {
+	bind {$BAMBUDDY_LAN_HOST}
+	tls /run/bambuddy-tls/tls.crt /run/bambuddy-tls/tls.key
+
+	@wrong_host not header Host {$BAMBUDDY_LAN_HOST}:{$BAMBUDDY_HTTPS_PORT}
+	respond @wrong_host 421
+
+	@foreign_auth_origin {
+		path /api/v1/auth/*
+		header Origin *
+		not header Origin https://{$BAMBUDDY_LAN_HOST}:{$BAMBUDDY_HTTPS_PORT}
+	}
+	respond @foreign_auth_origin 403
+
+	reverse_proxy 127.0.0.1:{$BAMBUDDY_UPSTREAM_PORT}
+}

@@ -1,0 +1,35 @@
+# Apply after the existing Bambuddy Compose file.
+services:
+  bambuddy:
+    ports: !override
+      - "127.0.0.1:${BAMBUDDY_UPSTREAM_PORT:?set the loopback port}:8000"
+    env_file:
+      - path: "${BAMBUDDY_OIDC_ENV_FILE:?set the path to the private OIDC env file}"
+        format: raw
+    environment:
+      APP_URL: "https://${BAMBUDDY_LAN_HOST:?set the LAN address}:${BAMBUDDY_HTTPS_PORT:?set the HTTPS port}"
+      TRUSTED_PROXY_IPS: "${BAMBUDDY_PROXY_PEER_IP:?set the backend bridge gateway IP}"
+      BAMBUDDY_OIDC_ENABLED: "true"
+      BAMBUDDY_OIDC_NAME: "${BAMBUDDY_OIDC_DISPLAY_NAME:-Passport}"
+      BAMBUDDY_OIDC_ISSUER_URL: "${BAMBUDDY_OIDC_ISSUER:?set the exact discovery issuer}"
+      BAMBUDDY_OIDC_CLIENT_ID: "${BAMBUDDY_OIDC_CLIENT:?set the registered client ID}"
+      BAMBUDDY_OIDC_SCOPES: "openid email profile"
+      BAMBUDDY_OIDC_EMAIL_CLAIM: "email"
+      BAMBUDDY_OIDC_REQUIRE_EMAIL_VERIFIED: "true"
+      BAMBUDDY_OIDC_AUTO_CREATE_USERS: "false"
+      BAMBUDDY_OIDC_AUTO_LINK_EXISTING: "true"
+      BAMBUDDY_OIDC_AUTOLOGIN: "false"
+
+  bambuddy-ingress:
+    image: "${BAMBUDDY_INGRESS_IMAGE:?set a trusted Caddy image}"
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      BAMBUDDY_LAN_HOST: "${BAMBUDDY_LAN_HOST:?set the LAN address}"
+      BAMBUDDY_HTTP_PORT: "${BAMBUDDY_HTTP_PORT:?set the legacy HTTP port}"
+      BAMBUDDY_HTTPS_PORT: "${BAMBUDDY_HTTPS_PORT:?set the HTTPS port}"
+      BAMBUDDY_UPSTREAM_PORT: "${BAMBUDDY_UPSTREAM_PORT:?set the loopback port}"
+    volumes:
+      - "${BAMBUDDY_CADDYFILE:?set the Caddyfile path}:/etc/caddy/Caddyfile:ro"
+      - "${BAMBUDDY_TLS_CERT:?set the TLS certificate path}:/run/bambuddy-tls/tls.crt:ro"
+      - "${BAMBUDDY_TLS_KEY:?set the private TLS key path}:/run/bambuddy-tls/tls.key:ro"
