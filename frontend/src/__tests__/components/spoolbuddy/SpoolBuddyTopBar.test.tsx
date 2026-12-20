@@ -37,7 +37,8 @@ vi.mock('../../../utils/date', () => ({
 }));
 
 vi.mock('lucide-react', () => ({
-  WifiOff: (props: Record<string, unknown>) => <span data-testid="wifi-off" {...props} />,
+  Disc3: () => <span aria-hidden="true" />,
+    WifiOff: (props: Record<string, unknown>) => <span data-testid="wifi-off" {...props} />,
 }));
 
 function renderTopBar(deviceOnline = false) {
@@ -54,11 +55,9 @@ function renderTopBar(deviceOnline = false) {
 }
 
 describe('SpoolBuddyTopBar', () => {
-  it('renders the logo image', () => {
+  it('names the kiosk in the workspace header', () => {
     renderTopBar();
-    const img = screen.getByAltText('SpoolBuddy');
-    expect(img).toBeDefined();
-    expect(img.getAttribute('src')).toBe('/img/spoolbuddy_logo_dark_small.png');
+    expect(screen.getByText('SpoolBuddy')).toBeInTheDocument();
   });
 
   it('renders the printer selector', () => {

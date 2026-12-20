@@ -1,7 +1,7 @@
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Globe, Library } from 'lucide-react';
+import { Globe, Library, FolderOpen } from 'lucide-react';
 
 import { api } from '../api/client';
 import { ManyfoldTab } from '../components/ManyfoldTab';
@@ -18,7 +18,7 @@ type SourceTab = 'makerworld' | 'manyfold';
  */
 export function ModelSourcesPage() {
   const { t } = useTranslation();
-  const { hasPermission } = useAuth();
+  const { hasPermission, hasAnyPermission } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const canViewManyfold = hasPermission('manyfold:view');
@@ -41,38 +41,32 @@ export function ModelSourcesPage() {
     tabs.find((tab) => tab.id === requested)?.id ?? tabs[0]?.id ?? (canViewManyfold ? 'manyfold' : undefined);
 
   return (
-    <div className="p-4 md:p-8 max-w-screen-2xl">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-white flex items-center gap-3">
-          <Globe className="w-7 h-7 text-bambu-green" />
-          {t('modelSources.title')}
-        </h1>
-      </div>
+    <div className="workspace-page">
+      <header className="workspace-command">
+        <h1 className="workspace-title"><Globe aria-hidden="true" />{t('modelSources.title')}</h1>
+        {hasAnyPermission('library:read', 'library:read_own', 'library:read_all') && (
+          <Link to="/files" className="workspace-link-button">
+            <FolderOpen aria-hidden="true" />{t('nav.files')}
+          </Link>
+        )}
+      </header>
 
-      {tabs.length > 1 && (
-        <div className="flex border-b border-bambu-dark-tertiary mb-6" role="tablist">
-          {tabs.map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={active === id}
-              onClick={() => setSearchParams({ tab: id }, { replace: true })}
-              className={`flex items-center gap-2 px-4 py-3 text-sm font-medium transition-colors border-b-2 -mb-px ${
-                active === id
-                  ? 'text-bambu-green border-bambu-green'
-                  : 'text-bambu-gray hover:text-white border-transparent'
-              }`}
-            >
-              <Icon className="w-4 h-4" />
-              {label}
-            </button>
-          ))}
+      <div className="workspace-source">
+        {tabs.length > 0 && (
+          <nav className="workspace-tabs" aria-label={t('modelSources.title')}>
+            {tabs.map(({ id, label, icon: Icon }) => (
+              <button key={id} type="button" aria-pressed={active === id}
+                onClick={() => setSearchParams({ tab: id }, { replace: true })}>
+                <Icon className="w-4 h-4" aria-hidden="true" />{label}
+              </button>
+            ))}
+          </nav>
+        )}
+        <div className="workspace-source-content">
+          {active === 'makerworld' && <MakerworldPage embedded />}
+          {active === 'manyfold' && <ManyfoldTab />}
         </div>
-      )}
-
-      {active === 'makerworld' && <MakerworldPage embedded />}
-      {active === 'manyfold' && <ManyfoldTab />}
+      </div>
     </div>
   );
 }

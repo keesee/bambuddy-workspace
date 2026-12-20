@@ -42,17 +42,15 @@ describe('InventoryPage — header layout', () => {
     setupHandlers();
   });
 
-  it('stacks the header below sm and keeps it a row from sm up', async () => {
+  it('puts the title and actions in the responsive workspace command bar', async () => {
     render(<InventoryPageRouter />);
 
     const heading = await screen.findByRole('heading', { name: 'Spool Inventory' });
     // h1 -> title block -> header row
     const header = heading.parentElement?.parentElement as HTMLElement;
 
-    expect(header.className).toContain('flex-col');
-    expect(header.className).toContain('sm:flex-row');
-    // Desktop is unchanged: the row still spreads title and actions apart.
-    expect(header.className).toContain('sm:justify-between');
+    expect(header.tagName).toBe('HEADER');
+    expect(header).toHaveClass('workspace-command');
   });
 
   it('lets the action buttons wrap instead of widening the header', async () => {

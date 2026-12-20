@@ -131,12 +131,12 @@ export function GCodeViewerPage() {
   // pattern the File Manager page uses, with `min-h` keeping the toolbar
   // reachable on short screens where a hard height would clip it.
   return (
-    <div className="flex flex-col min-h-[calc(100vh-64px)] lg:h-screen">
-      <div className="flex-shrink-0 px-4 py-2 border-b border-bambu-dark-tertiary flex flex-wrap items-center gap-x-4 gap-y-2">
+    <div className="workspace-page workspace-viewer">
+      <header className="workspace-command">
         <button
           type="button"
           onClick={handleBack}
-          className="inline-flex items-center gap-1.5 text-sm text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors"
+          className="workspace-link-button"
         >
           <ArrowLeft className="w-4 h-4" />
           {backLabel}
@@ -158,7 +158,7 @@ export function GCodeViewerPage() {
                 title={p.name ?? undefined}
                 className={`px-2 py-0.5 rounded text-xs transition-colors ${
                   p.index === activePlate
-                    ? 'bg-bambu-green text-white'
+                    ? 'bg-workspace-action text-workspace-action-ink'
                     : 'bg-bambu-dark-tertiary text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white'
                 }`}
               >
@@ -167,7 +167,7 @@ export function GCodeViewerPage() {
             ))}
           </div>
         )}
-      </div>
+      </header>
 
       {gcodeUrl ? (
         <GcodeToolpathViewer

@@ -1,3 +1,4 @@
+import { WorkspaceEmpty } from '../components/WorkspaceEmpty';
 import { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } from 'react';
 import { PreheatStartNowButton, PreheatTemperatures } from '../components/QueuePreheat';
 import {
@@ -11133,9 +11134,9 @@ export function PrintersPage() {
         type="button"
         onClick={toggleHideDisconnected}
         aria-pressed={hideDisconnected}
-        className={`h-8 px-2 rounded-lg border text-sm font-medium transition-colors ${inMenu ? 'w-full' : ''} ${
+        className={`h-8 px-2 rounded-md border text-sm font-medium transition-colors ${inMenu ? 'w-full' : ''} ${
           hideDisconnected
-            ? 'bg-bambu-green border-bambu-green text-white'
+            ? 'workspace-row-selected border-workspace-line'
             : 'bg-bambu-dark border-bambu-dark-tertiary text-white hover:bg-bambu-dark-tertiary'
         }`}
       >
@@ -11162,7 +11163,7 @@ export function PrintersPage() {
         />
         <button
           onClick={toggleSortDirection}
-          className="h-8 shrink-0 px-2 rounded-lg border bg-bambu-dark border-bambu-dark-tertiary text-white hover:bg-bambu-dark-tertiary transition-colors flex items-center justify-center"
+          className="h-8 shrink-0 px-2 rounded-md border bg-bambu-dark border-bambu-dark-tertiary text-white hover:bg-bambu-dark-tertiary transition-colors flex items-center justify-center"
           title={sortAsc ? t('printers.sort.descending') : t('printers.sort.ascending')}
         >
           {sortAsc ? (
@@ -11173,16 +11174,16 @@ export function PrintersPage() {
         </button>
         <RouterLink
           to="/printer-locations"
-          className="h-8 shrink-0 px-2 rounded-lg border bg-bambu-dark border-bambu-dark-tertiary text-white hover:bg-bambu-dark-tertiary transition-colors flex items-center justify-center"
+          className="h-8 shrink-0 px-2 rounded-md border bg-bambu-dark border-bambu-dark-tertiary text-white hover:bg-bambu-dark-tertiary transition-colors flex items-center justify-center"
           title={t('printers.locations.title')}
           aria-label={t('printers.locations.title')}
         >
-          <Box className="w-4 h-4 text-bambu-green" />
+          <Box className="w-4 h-4 text-bambu-gray" />
         </RouterLink>
       </div>
 
       {/* Page view toggle: Cards / Cam Wall */}
-      <div className={`flex h-8 items-center bg-bambu-dark rounded-lg border border-bambu-dark-tertiary ${inMenu ? 'w-full' : ''}`}>
+      <div className={`flex h-8 items-center bg-bambu-dark rounded-md border border-bambu-dark-tertiary ${inMenu ? 'w-full' : ''}`}>
         <button
           type="button"
           onClick={() => {
@@ -11190,7 +11191,7 @@ export function PrintersPage() {
             localStorage.setItem('printerPageView', 'cards');
           }}
           className={`flex h-full items-center gap-1 rounded-l-lg px-2 text-xs font-medium transition-colors ${inMenu ? 'flex-1 justify-center' : ''} ${
-            pageView === 'cards' ? 'bg-bambu-green text-white' : 'text-white hover:bg-bambu-dark-tertiary'
+            pageView === 'cards' ? 'workspace-row-selected' : 'text-white hover:bg-bambu-dark-tertiary'
           }`}
           title={t('printers.pageView.cards')}
           aria-pressed={pageView === 'cards'}
@@ -11205,7 +11206,7 @@ export function PrintersPage() {
             localStorage.setItem('printerPageView', 'camwall');
           }}
           className={`flex h-full items-center gap-1 rounded-r-lg px-2 text-xs font-medium transition-colors ${inMenu ? 'flex-1 justify-center' : ''} ${
-            pageView === 'camwall' ? 'bg-bambu-green text-white' : 'text-white hover:bg-bambu-dark-tertiary'
+            pageView === 'camwall' ? 'workspace-row-selected' : 'text-white hover:bg-bambu-dark-tertiary'
           }`}
           title={t('printers.pageView.camWall')}
           aria-pressed={pageView === 'camwall'}
@@ -11222,7 +11223,7 @@ export function PrintersPage() {
       {pageView === 'camwall' && hasPermission('camera:view') && (
         <RouterLink
           to="/camwall"
-          className={`flex h-8 items-center gap-1 rounded-lg border border-bambu-dark-tertiary bg-bambu-dark px-2 text-xs font-medium text-white transition-colors hover:bg-bambu-dark-tertiary ${inMenu ? 'w-full justify-center' : ''}`}
+          className={`flex h-8 items-center gap-1 rounded-md border border-bambu-dark-tertiary bg-bambu-dark px-2 text-xs font-medium text-white transition-colors hover:bg-bambu-dark-tertiary ${inMenu ? 'w-full justify-center' : ''}`}
           title={t('printers.pageView.openCamWallPage')}
         >
           <ExternalLink className="w-3.5 h-3.5" />
@@ -11231,13 +11232,14 @@ export function PrintersPage() {
       )}
 
       {/* Card size selector */}
-      <div className={`flex h-8 items-center bg-bambu-dark rounded-lg border border-bambu-dark-tertiary ${inMenu ? 'w-full' : ''}`}>
+      <div className={`flex h-8 items-center bg-bambu-dark rounded-md border border-bambu-dark-tertiary ${inMenu ? 'w-full' : ''}`}>
         {cardSizeLabels.map((label, index) => {
           const size = index + 1;
           const isSelected = (pageView === 'camwall' ? camWallTileSize : cardSize) === size;
           return (
             <button
               key={label}
+              aria-pressed={isSelected}
               onClick={() => {
                 if (pageView === 'camwall') {
                   setCamWallTileSize(size);
@@ -11254,7 +11256,7 @@ export function PrintersPage() {
                 index === cardSizeLabels.length - 1 ? 'rounded-r-lg' : ''
               } ${
                 isSelected
-                  ? 'bg-bambu-green text-white'
+                  ? 'workspace-row-selected'
                   : 'text-white hover:bg-bambu-dark-tertiary'
               }`}
               title={t(`printers.${pageView === 'camwall' ? 'camWall.tileSize' : 'cardSize'}.${['small', 'medium', 'large', 'extraLarge'][index]}`)}
@@ -11275,9 +11277,9 @@ export function PrintersPage() {
           if (selectionMode) clearSelection();
           else setIsSelectionMode(true);
         }}
-        className={`h-8 px-2 rounded-lg border transition-colors ${inMenu ? 'w-full justify-center gap-1.5 text-sm font-medium flex items-center' : ''} ${
+        className={`h-8 px-2 rounded-md border transition-colors ${inMenu ? 'w-full justify-center gap-1.5 text-sm font-medium flex items-center' : ''} ${
           selectionMode
-            ? 'bg-bambu-green border-bambu-green text-white'
+            ? 'workspace-row-selected border-workspace-line'
             : 'bg-bambu-dark border-bambu-dark-tertiary text-white hover:bg-bambu-dark-tertiary'
         }`}
         title={t('printers.bulk.select')}
@@ -11296,7 +11298,7 @@ export function PrintersPage() {
             // smart_plugs:control (#3855).
             disabled={!hasPermission('smart_plugs:control')}
             title={hasPermission('smart_plugs:control') ? undefined : t('printers.permission.noSmartPlugControl')}
-            className={`h-8 flex items-center gap-1.5 px-2 text-sm rounded-lg border transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
+            className={`h-8 flex items-center gap-1.5 px-2 text-sm rounded-md border transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
               inMenu
                 ? 'w-full justify-between bg-bambu-dark border-bambu-dark-tertiary text-white hover:bg-bambu-dark-tertiary hover:text-white'
                 : 'bg-bambu-dark border-bambu-dark-tertiary text-white hover:bg-bambu-dark-tertiary'
@@ -11354,15 +11356,12 @@ export function PrintersPage() {
   );
 
   return (
-    <div className="p-4 md:px-7 md:py-6">
-      <div className="mb-5 space-y-4">
-        <div>
-          <h1 className="flex items-center gap-2.5 text-2xl font-semibold text-white">
-            <PrinterIcon className="h-5 w-5 shrink-0 text-bambu-gray-light" />
-            {t('printers.title')}
-          </h1>
-          <StatusSummaryBar printers={printers} />
-        </div>
+    <div className="workspace-page">
+      <header className="workspace-command">
+        <h1 className="workspace-title"><PrinterIcon aria-hidden="true" />{t('printers.title')}</h1>
+        <StatusSummaryBar printers={printers} />
+      </header>
+      <div className={printers?.length ? 'mb-3' : 'hidden'}>
         <div ref={toolbarRef} className="relative flex items-center gap-2 rounded-lg border border-workspace-line bg-bambu-dark-secondary p-1.5">
           {/* Only show search bar when printers exist */}
           {printers && printers.length > 0 && (
@@ -11425,25 +11424,22 @@ export function PrintersPage() {
       {isLoading ? (
         <div className="text-center py-12 text-bambu-gray">{t('common.loading')}</div>
       ) : printers?.length === 0 ? (
-        <Card>
-          <CardContent className="text-center py-12">
-            <p className="text-bambu-gray mb-4">{t('printers.noPrintersConfigured')}</p>
-            <Button
-              onClick={() => setShowAddModal(true)}
-              disabled={!hasPermission('printers:create')}
-              title={!hasPermission('printers:create') ? t('printers.permission.noAdd') : undefined}
-            >
+        <WorkspaceEmpty icon={PrinterIcon} title={t('printers.noPrintersConfigured')}>
+          {hasPermission('printers:create') && (
+            <Button onClick={() => setShowAddModal(true)}>
               <Plus className="w-4 h-4" />
               {t('printers.addPrinter')}
             </Button>
-          </CardContent>
-        </Card>
+          )}
+        </WorkspaceEmpty>
       ) : sortedPrinters.length === 0 && (search.trim() || statusFilter !== 'all' || locationFilter !== 'all') ? (
-        <Card>
-          <CardContent className="text-center py-12">
-            <p className="text-bambu-gray">{t('printers.noSearchResults')}</p>
-          </CardContent>
-        </Card>
+        <WorkspaceEmpty icon={Search} title={t('printers.noSearchResults')}>
+          <Button variant="secondary" onClick={() => {
+            setSearch('');
+            handleStatusFilterChange('all');
+            handleLocationFilterChange('all');
+          }}>{t('common.clear')}</Button>
+        </WorkspaceEmpty>
       ) : pageView === 'camwall' ? (
         <CameraWall
           printers={sortedPrinters}

@@ -1877,11 +1877,11 @@ export function SettingsPage() {
 
   return (
     <CardDensityProvider density="dense">
-    <div className="p-4 md:p-8">
-      <div className="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div className="workspace-page">
+      <header className="workspace-command">
         <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-3">
-            <SettingsIcon className="w-7 h-7 text-bambu-green" />
+          <h1 className="workspace-title">
+            <SettingsIcon aria-hidden="true" />
             {t('settings.title')}
           </h1>
           <p className="text-bambu-gray mt-1">{t('settings.configureBambuddy')}</p>
@@ -1928,78 +1928,29 @@ export function SettingsPage() {
             </div>
           )}
         </div>
-      </div>
+      </header>
 
-      {/* Tab Navigation + content: horizontal tabs on mobile, vertical rail on lg+ */}
-      <div className="flex flex-col lg:flex-row gap-4 lg:gap-6">
-      <nav className="flex flex-wrap gap-1 border-b border-bambu-dark-tertiary lg:flex-col lg:flex-nowrap lg:gap-0 lg:border-b-0 lg:border-r lg:w-60 lg:flex-shrink-0 lg:self-start lg:sticky lg:top-4">
+      <div className="workspace-settings">
+      <nav className="workspace-settings-index" aria-label={t('settings.title')}>
         {[generalTab, ...otherTabs].map(({ tab, icon: Icon, label, extra }) => (
-          <button
-            key={tab}
-            onClick={() => handleTabChange(tab)}
-            className={`px-4 py-2 text-sm font-medium transition-colors border-b-2 -mb-px lg:border-b-0 lg:border-l-2 lg:-ml-px lg:mb-0 lg:justify-start flex items-center gap-2 ${
-              activeTab === tab
-                ? 'text-bambu-green border-bambu-green'
-                : 'text-bambu-gray hover:text-gray-900 dark:hover:text-white border-transparent'
-            }`}
-          >
-            <Icon className="w-4 h-4 shrink-0" />
+          <button key={tab} type="button" onClick={() => handleTabChange(tab)} aria-current={activeTab === tab ? 'page' : undefined}>
+            <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
             {label}
             {extra}
           </button>
         ))}
       </nav>
-      <div className="flex-1 min-w-0">
+      <div className="min-w-0">
       {activeTab === 'general' && (
       <>
-      {/* Sponsor banner — independence callout, or the commercial ask on a
-          business-sized fleet (see utils/fleetAudience). */}
-      <a
-        href={sponsorHref(sponsorAudience, 'app-settings')}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="group block mb-4 lg:mb-6 rounded-xl border border-bambu-green/30 bg-gradient-to-br from-bambu-green/15 via-bambu-green/5 to-transparent hover:border-bambu-green/50 hover:from-bambu-green/20 transition-colors"
-      >
-        <div className="flex flex-col md:flex-row items-start md:items-center gap-4 p-4 md:p-5">
-          <div className="p-3 rounded-lg bg-bambu-green/20 text-bambu-green flex-shrink-0">
-            {sponsorAudience === 'business' ? <Briefcase className="w-6 h-6" /> : <Heart className="w-6 h-6" />}
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-base font-semibold text-white">
-              {sponsorAudience === 'business'
-                ? t('sponsors.businessTitle', 'Bambuddy for business')
-                : t('sponsors.sectionTitle', 'Independent & community-funded')}
-            </p>
-            <p className="text-sm text-bambu-gray mt-0.5">
-              {sponsorAudience === 'business'
-                ? t(
-                    'sponsors.businessTagline',
-                    "You're running {{count}} printers. Priority support, commercial licensing and invoicing are available for teams and print farms.",
-                    { count: printers?.length ?? 0 }
-                  )
-                : t(
-                    'sponsors.tagline',
-                    'Bambuddy is free and stays that way because people choose to support it. No VC, no cloud lock-in.'
-                  )}
-            </p>
-          </div>
-          <div className="flex items-center gap-2 px-4 py-2 rounded-lg bg-bambu-green/20 text-bambu-green group-hover:bg-bambu-green/30 text-sm font-medium whitespace-nowrap self-start md:self-auto">
-            {sponsorAudience === 'business'
-              ? t('sponsors.businessCta', 'Bambuddy for business')
-              : t('sponsors.viewSupporters', 'View supporters')}
-            <ExternalLink className="w-4 h-4" />
-          </div>
-        </div>
-      </a>
-
-      <div className="flex flex-col lg:flex-row gap-4 lg:gap-6">
+      <div className="workspace-settings-general">
         {/* Left Column - General Settings */}
-        <div className="space-y-3 flex-1 lg:max-w-xl">
-          <Card id="card-general">
-            <CardHeader>
+        <div className="workspace-settings-column">
+          <section id="card-general" className="workspace-settings-panel">
+            <header className="workspace-panel-heading">
               <h2 className="text-lg font-semibold text-white">{t('settings.general')}</h2>
-            </CardHeader>
-            <CardContent className="space-y-3">
+            </header>
+            <div className="workspace-settings-fields">
               <div>
                 <label className="block text-sm text-bambu-gray mb-1">
                   <Globe className="w-4 h-4 inline mr-1" />
@@ -2116,17 +2067,17 @@ export function SettingsPage() {
                   {t('settings.defaultPrinterDescription')}
                 </p>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </section>
 
-          <Card id="card-appearance">
-            <CardHeader>
+          <section id="card-appearance" className="workspace-settings-panel">
+            <header className="workspace-panel-heading">
               <h2 className="text-lg font-semibold text-white flex items-center gap-2">
                 <Palette className="w-5 h-5" />
                 {t('settings.appearance')}
               </h2>
-            </CardHeader>
-            <CardContent className="space-y-3">
+            </header>
+            <div className="workspace-settings-fields">
               {/* Theme Mode Selector */}
               <div className="flex items-center gap-2 mb-2">
                 <label className="text-sm text-bambu-gray">{t('settings.theme')}:</label>
@@ -2139,7 +2090,8 @@ export function SettingsPage() {
                     <button
                       key={id}
                       onClick={() => { setMode(id); showToast(t('settings.toast.settingsSaved'), 'success'); }}
-                      className={`px-3 py-1 text-xs rounded-lg border transition-colors ${mode === id ? 'border-bambu-green bg-bambu-green/10 text-bambu-green' : 'border-gray-300 dark:border-bambu-dark-tertiary text-gray-500 dark:text-bambu-gray hover:text-gray-900 dark:hover:text-white cursor-pointer'}`}
+                      aria-pressed={mode === id}
+                      className="workspace-link-button"
                     >
                       {label}
                     </button>
@@ -2148,11 +2100,11 @@ export function SettingsPage() {
               </div>
 
               {/* Dark Mode Settings */}
-              <div className={`space-y-3 p-4 rounded-lg border ${resolvedMode === 'dark' ? 'border-bambu-green bg-bambu-green/5' : 'border-bambu-dark-tertiary'}`}>
-                <h3 className="text-sm font-medium text-white flex items-center gap-2">
+              <fieldset className="workspace-theme-fields" data-active={resolvedMode === 'dark'}>
+                <legend className="text-sm font-medium text-white flex items-center gap-2">
                   {t('settings.darkMode')}
-                  {resolvedMode === 'dark' && <span className="text-xs text-bambu-green">{t('settings.active')}</span>}
-                </h3>
+                  {resolvedMode === 'dark' && <span className="text-xs text-bambu-gray">{t('settings.active')}</span>}
+                </legend>
                 <div className="grid grid-cols-3 gap-3">
                   <div>
                     <label className="block text-xs text-bambu-gray mb-1">{t('settings.background')}</label>
@@ -2197,14 +2149,14 @@ export function SettingsPage() {
                     </select>
                   </div>
                 </div>
-              </div>
+              </fieldset>
 
               {/* Light Mode Settings */}
-              <div className={`space-y-3 p-4 rounded-lg border ${resolvedMode === 'light' ? 'border-bambu-green bg-bambu-green/5' : 'border-bambu-dark-tertiary'}`}>
-                <h3 className="text-sm font-medium text-white flex items-center gap-2">
+              <fieldset className="workspace-theme-fields" data-active={resolvedMode === 'light'}>
+                <legend className="text-sm font-medium text-white flex items-center gap-2">
                   {t('settings.lightMode')}
-                  {resolvedMode === 'light' && <span className="text-xs text-bambu-green">{t('settings.active')}</span>}
-                </h3>
+                  {resolvedMode === 'light' && <span className="text-xs text-bambu-gray">{t('settings.active')}</span>}
+                </legend>
                 <div className="grid grid-cols-3 gap-3">
                   <div>
                     <label className="block text-xs text-bambu-gray mb-1">{t('settings.background')}</label>
@@ -2246,7 +2198,7 @@ export function SettingsPage() {
                     </select>
                   </div>
                 </div>
-              </div>
+              </fieldset>
 
               <p className="text-xs text-bambu-gray">
                 {t('settings.themeToggleHint')}
@@ -2266,7 +2218,7 @@ export function SettingsPage() {
                     onChange={(e) => { setProgressInTitle(e.target.checked); showToast(t('settings.toast.settingsSaved'), 'success'); }}
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-bambu-dark-tertiary peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-bambu-green"></div>
+                  <div className="w-11 h-6 bg-bambu-dark-tertiary peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-workspace-action"></div>
                 </label>
               </div>
               {progressInTitle && (
@@ -2290,14 +2242,14 @@ export function SettingsPage() {
                   </div>
                 </div>
               )}
-            </CardContent>
-          </Card>
+            </div>
+          </section>
 
-          <Card id="card-archive">
-            <CardHeader>
+          <section id="card-archive" className="workspace-settings-panel">
+            <header className="workspace-panel-heading">
               <h2 className="text-lg font-semibold text-white">{t('settings.archiveSettings')}</h2>
-            </CardHeader>
-            <CardContent className="space-y-3">
+            </header>
+            <div className="workspace-settings-fields">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-white">{t('settings.autoArchivePrints')}</p>
@@ -2312,7 +2264,7 @@ export function SettingsPage() {
                     onChange={(e) => updateSetting('auto_archive', e.target.checked)}
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-bambu-dark-tertiary peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-bambu-green"></div>
+                  <div className="w-11 h-6 bg-bambu-dark-tertiary peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-workspace-action"></div>
                 </label>
               </div>
               <div className="flex items-center justify-between">
@@ -2329,7 +2281,7 @@ export function SettingsPage() {
                     onChange={(e) => updateSetting('capture_finish_photo', e.target.checked)}
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-bambu-dark-tertiary peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-bambu-green"></div>
+                  <div className="w-11 h-6 bg-bambu-dark-tertiary peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-workspace-action"></div>
                 </label>
               </div>
               {/* #2547: only meaningful while finish photos are being taken at
@@ -2350,7 +2302,7 @@ export function SettingsPage() {
                       onChange={(e) => updateSetting('finish_photo_restore_plate', e.target.checked)}
                       className="sr-only peer"
                     />
-                    <div className="w-11 h-6 bg-bambu-dark-tertiary peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-bambu-green"></div>
+                    <div className="w-11 h-6 bg-bambu-dark-tertiary peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-workspace-action"></div>
                   </label>
                 </div>
               )}
@@ -2383,7 +2335,7 @@ export function SettingsPage() {
                         onChange={(e) => saveArchivePurgeSettings({ enabled: e.target.checked })}
                         className="sr-only peer"
                       />
-                      <div className="w-11 h-6 bg-bambu-dark-tertiary peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-bambu-green"></div>
+                      <div className="w-11 h-6 bg-bambu-dark-tertiary peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-workspace-action"></div>
                     </label>
                   </div>
 
@@ -2430,18 +2382,18 @@ export function SettingsPage() {
 
                 </div>
               )}
-            </CardContent>
-          </Card>
+            </div>
+          </section>
 
         </div>
 
         {/* Second Column - Cost, AMS & Spoolman */}
-        <div className="space-y-3 flex-1 lg:max-w-md">
-          <Card id="card-cost">
-            <CardHeader>
+        <div className="workspace-settings-column">
+          <section id="card-cost" className="workspace-settings-panel">
+            <header className="workspace-panel-heading">
               <h2 className="text-lg font-semibold text-white">{t('settings.costTracking')}</h2>
-            </CardHeader>
-            <CardContent className="space-y-3">
+            </header>
+            <div className="workspace-settings-fields">
               <div>
                 <label className="block text-sm text-bambu-gray mb-1">{t('settings.currency')}</label>
                 <select
@@ -2571,7 +2523,7 @@ export function SettingsPage() {
                       onChange={(e) => updateSetting('billing_enabled', e.target.checked)}
                       className="peer sr-only"
                     />
-                    <div className="w-11 h-6 bg-bambu-dark-tertiary rounded-full peer-checked:bg-bambu-green peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all" />
+                    <div className="w-11 h-6 bg-bambu-dark-tertiary rounded-full peer-checked:bg-workspace-action peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all" />
                   </label>
                 </div>
                 {localSettings.billing_enabled && (
@@ -2594,7 +2546,7 @@ export function SettingsPage() {
                         onChange={(e) => updateSetting('printer_kill_switch_enabled', e.target.checked)}
                         className="peer sr-only"
                       />
-                      <div className="w-11 h-6 bg-bambu-dark-tertiary rounded-full peer-checked:bg-bambu-green peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all" />
+                      <div className="w-11 h-6 bg-bambu-dark-tertiary rounded-full peer-checked:bg-workspace-action peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all" />
                     </label>
                   </div>
                 )}
@@ -2622,7 +2574,7 @@ export function SettingsPage() {
                             onChange={(e) => updateSetting('billing_completed_energy', e.target.checked)}
                             className="peer sr-only"
                           />
-                          <div className="w-11 h-6 bg-bambu-dark-tertiary rounded-full peer-checked:bg-bambu-green peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all" />
+                          <div className="w-11 h-6 bg-bambu-dark-tertiary rounded-full peer-checked:bg-workspace-action peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all" />
                         </label>
                       </div>
                       <div className="flex items-center justify-between gap-4">
@@ -2638,7 +2590,7 @@ export function SettingsPage() {
                             onChange={(e) => updateSetting('billing_completed_wear', e.target.checked)}
                             className="peer sr-only"
                           />
-                          <div className="w-11 h-6 bg-bambu-dark-tertiary rounded-full peer-checked:bg-bambu-green peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all" />
+                          <div className="w-11 h-6 bg-bambu-dark-tertiary rounded-full peer-checked:bg-workspace-action peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all" />
                         </label>
                       </div>
                     </div>
@@ -2674,7 +2626,7 @@ export function SettingsPage() {
                             onChange={(e) => updateSetting('billing_failed_energy', e.target.checked)}
                             className="peer sr-only"
                           />
-                          <div className="w-11 h-6 bg-bambu-dark-tertiary rounded-full peer-checked:bg-bambu-green peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all" />
+                          <div className="w-11 h-6 bg-bambu-dark-tertiary rounded-full peer-checked:bg-workspace-action peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all" />
                         </label>
                       </div>
                       <div className="flex items-center justify-between gap-4">
@@ -2690,7 +2642,7 @@ export function SettingsPage() {
                             onChange={(e) => updateSetting('billing_failed_wear', e.target.checked)}
                             className="peer sr-only"
                           />
-                          <div className="w-11 h-6 bg-bambu-dark-tertiary rounded-full peer-checked:bg-bambu-green peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all" />
+                          <div className="w-11 h-6 bg-bambu-dark-tertiary rounded-full peer-checked:bg-workspace-action peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all" />
                         </label>
                       </div>
                     </div>
@@ -2801,18 +2753,18 @@ export function SettingsPage() {
                   </div>
                 )}
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </section>
 
           {/* File Manager Settings */}
-          <Card id="card-filemanager">
-            <CardHeader>
+          <section id="card-filemanager" className="workspace-settings-panel">
+            <header className="workspace-panel-heading">
               <h2 className="text-lg font-semibold text-white flex items-center gap-2">
                 <FileText className="w-5 h-5 text-bambu-green" />
                 {t('settings.fileManager')}
               </h2>
-            </CardHeader>
-            <CardContent className="space-y-3">
+            </header>
+            <div className="workspace-settings-fields">
               {/* Disk Space Warning Threshold */}
               <div>
                 <label className="block text-sm text-bambu-gray mb-1">
@@ -2853,7 +2805,7 @@ export function SettingsPage() {
                         onChange={(e) => saveTrashSettings({ auto_purge_enabled: e.target.checked })}
                         className="sr-only peer"
                       />
-                      <div className="w-11 h-6 bg-bambu-dark-tertiary peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-bambu-green"></div>
+                      <div className="w-11 h-6 bg-bambu-dark-tertiary peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-workspace-action"></div>
                     </label>
                   </div>
 
@@ -2894,15 +2846,15 @@ export function SettingsPage() {
                   </label>
                 </div>
               )}
-            </CardContent>
-          </Card>
+            </div>
+          </section>
 
           {/* Data Management */}
-          <Card id="card-data">
-            <CardHeader>
+          <section id="card-data" className="workspace-settings-panel">
+            <header className="workspace-panel-heading">
               <h2 className="text-lg font-semibold text-white">{t('settings.dataManagement')}</h2>
-            </CardHeader>
-            <CardContent className="space-y-3">
+            </header>
+            <div className="workspace-settings-fields">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-white">{t('settings.clearNotificationLogs')}</p>
@@ -3052,17 +3004,13 @@ export function SettingsPage() {
                   {t('settings.goToBackup')}
                 </Button>
               </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Third Column - Updates & Sidebar Links */}
-        <div className="space-y-3 flex-1 lg:max-w-sm">
-          <Card id="card-updates">
-            <CardHeader>
+            </div>
+          </section>
+          <section id="card-updates" className="workspace-settings-panel">
+            <header className="workspace-panel-heading">
               <h2 className="text-lg font-semibold text-white">{t('settings.updates')}</h2>
-            </CardHeader>
-            <CardContent className="space-y-3">
+            </header>
+            <div className="workspace-settings-fields">
               <p className="text-xs font-medium text-bambu-gray uppercase tracking-wider">{t('settings.printerFirmware')}</p>
               <div className="flex items-center justify-between">
                 <div>
@@ -3078,7 +3026,7 @@ export function SettingsPage() {
                     onChange={(e) => updateSetting('check_printer_firmware', e.target.checked)}
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-bambu-dark-tertiary peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-bambu-green"></div>
+                  <div className="w-11 h-6 bg-bambu-dark-tertiary peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-workspace-action"></div>
                 </label>
               </div>
               <div className="border-t border-bambu-dark-tertiary pt-4">
@@ -3098,7 +3046,7 @@ export function SettingsPage() {
                     onChange={(e) => updateSetting('check_updates', e.target.checked)}
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-bambu-dark-tertiary peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-bambu-green"></div>
+                  <div className="w-11 h-6 bg-bambu-dark-tertiary peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-workspace-action"></div>
                 </label>
               </div>
               <div className={`flex items-center justify-between ${!localSettings.check_updates ? 'opacity-50' : ''}`}>
@@ -3116,7 +3064,7 @@ export function SettingsPage() {
                     disabled={!localSettings.check_updates}
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-bambu-dark-tertiary peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-bambu-green"></div>
+                  <div className="w-11 h-6 bg-bambu-dark-tertiary peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-workspace-action"></div>
                 </label>
               </div>
               <div>
@@ -3265,8 +3213,9 @@ export function SettingsPage() {
                     )}
                   </div>
                 ) : updateCheck?.error ? (
-                  <div className="mt-2 p-2 bg-red-50 dark:bg-red-500/10 border border-red-300 dark:border-red-500/30 rounded text-sm text-red-700 dark:text-red-400">
-                    {t('settings.failedToCheckUpdates', { error: updateCheck.error })}
+                  <div role="status" className="workspace-update-failure">
+                    <p>{updateCheck.error}</p>
+                    <p>{t('settings.updateCheckRecovery', { defaultValue: 'Verify that the server can reach GitHub, then use Check now to retry.' })}</p>
                   </div>
                 ) : updateCheck && !updateCheck.update_available ? (
                   <p className="mt-2 text-sm text-bambu-gray">
@@ -3299,7 +3248,7 @@ export function SettingsPage() {
                     onChange={(e) => updateSetting('announcements_enabled', e.target.checked)}
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-bambu-dark-tertiary peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-bambu-green"></div>
+                  <div className="w-11 h-6 bg-bambu-dark-tertiary peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-workspace-action"></div>
                 </label>
               </div>
               <div className={`flex items-center justify-between ${localSettings.announcements_enabled === false ? 'opacity-50' : ''}`}>
@@ -3317,16 +3266,56 @@ export function SettingsPage() {
                     disabled={localSettings.announcements_enabled === false}
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-bambu-dark-tertiary peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-bambu-green"></div>
+                  <div className="w-11 h-6 bg-bambu-dark-tertiary peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-workspace-action"></div>
                 </label>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </section>
 
-          {/* Sidebar Links */}
-          <ExternalLinksSettings />
         </div>
       </div>
+      <ExternalLinksSettings />
+      {/* Sponsor banner — independence callout, or the commercial ask on a
+          business-sized fleet (see utils/fleetAudience). */}
+      <a
+        href={sponsorHref(sponsorAudience, 'app-settings')}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="workspace-support-link"
+      >
+        <div className="flex flex-wrap items-center gap-2 p-3">
+          <div className="text-bambu-gray shrink-0">
+            {sponsorAudience === 'business' ? <Briefcase className="w-4 h-4" /> : <Heart className="w-4 h-4" />}
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-semibold text-white">
+              {sponsorAudience === 'business'
+                ? t('sponsors.businessTitle', 'Bambuddy for business')
+                : t('sponsors.sectionTitle', 'Independent & community-funded')}
+            </p>
+            <p className="text-sm text-bambu-gray mt-0.5">
+              {sponsorAudience === 'business'
+                ? t(
+                    'sponsors.businessTagline',
+                    "You're running {{count}} printers. Priority support, commercial licensing and invoicing are available for teams and print farms.",
+                    { count: printers?.length ?? 0 }
+                  )
+                : t(
+                    'sponsors.tagline',
+                    'Bambuddy is free and stays that way because people choose to support it. No VC, no cloud lock-in.'
+                  )}
+            </p>
+          </div>
+          <div className="workspace-link-button">
+            {sponsorAudience === 'business'
+              ? t('sponsors.businessCta', 'Bambuddy for business')
+              : t('sponsors.viewSupporters', 'View supporters')}
+            <ExternalLink className="w-4 h-4" />
+          </div>
+        </div>
+      </a>
+
+
       </>
       )}
 

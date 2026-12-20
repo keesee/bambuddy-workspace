@@ -661,7 +661,7 @@ export function ProjectDetailPage() {
   const partsProgressPercent = stats?.parts_progress_percent ?? 0;
 
   return (
-    <div className="p-4 md:p-8 space-y-8">
+    <div className="workspace-page space-y-4">
       {/* Breadcrumb */}
       <div className="flex items-center gap-2 text-sm text-bambu-gray">
         <Link to="/projects" className="hover:text-white transition-colors">
@@ -672,7 +672,7 @@ export function ProjectDetailPage() {
       </div>
 
       {/* Header */}
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+      <header className="workspace-command">
         <div className="flex min-w-0 items-center gap-3 sm:gap-4">
           <button
             onClick={() => navigate('/projects')}
@@ -686,7 +686,7 @@ export function ProjectDetailPage() {
               style={{ backgroundColor: project.color || '#6b7280' }}
             />
             <div className="min-w-0 [overflow-wrap:anywhere]">
-              <h1 className="text-2xl font-bold text-white">{project.name}</h1>
+              <h1 className="workspace-title">{project.name}</h1>
               {project.description && (
                 <p className="text-bambu-gray mt-1">{project.description}</p>
               )}
@@ -723,7 +723,7 @@ export function ProjectDetailPage() {
             {t('common.edit')}
           </Button>
         </div>
-      </div>
+      </header>
 
       {/* Progress bars (if targets set) */}
       {(project.target_count || project.target_parts_count || project.target_sets) && (

@@ -1,7 +1,7 @@
 import { Suspense, useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { PageLoading } from './PageLoading';
-import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
-import { Printer, Archive, ListOrdered, BarChart3, Cloud, Settings, Sun, Moon, Monitor, ChevronLeft, ChevronRight, Keyboard, Github, ArrowUpCircle, Wrench, FolderKanban, FolderOpen, X, Menu, Info, Plug, Bug, LogOut, Key, Loader2, Disc3, ShieldAlert, Globe, Bell, Receipt, Megaphone, type LucideIcon } from 'lucide-react';
+import { NavLink, Link, Outlet, useNavigate, useLocation } from 'react-router-dom';
+import { Printer, Archive, ListOrdered, BarChart3, Cloud, Settings, Sun, Moon, Monitor, Ellipsis, Keyboard, Github, ArrowUpCircle, Wrench, FolderKanban, FolderOpen, X, Menu, Info, Plug, Bug, LogOut, Key, Loader2, Disc3, ShieldAlert, Globe, Bell, Receipt, Megaphone, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../contexts/ThemeContext';
 import { KeyboardShortcutsModal } from './KeyboardShortcutsModal';
@@ -13,7 +13,6 @@ import { useQueueTodoAutoRefresh } from '../hooks/useQueueTodo';
 import { useQuery, useQueries } from '@tanstack/react-query';
 import { api, supportApi, pendingUploadsApi, type Permission } from '../api/client';
 import { getIconByName } from './IconPicker';
-import { useIsSidebarCompact } from '../hooks/useIsSidebarCompact';
 import { useColorCatalogVersion } from '../hooks/useColorCatalogVersion';
 import { useSponsorPrompt } from '../hooks/useSponsorPrompt';
 import { useUnknownTagPrompt } from '../hooks/useUnknownTagPrompt';
@@ -51,13 +50,13 @@ interface NavItem {
 
 export const defaultNavItems: NavItem[] = [
   { id: 'printers', to: '/', icon: Printer, labelKey: 'nav.printers' },
-  { id: 'inventory', to: '/inventory', icon: Disc3, labelKey: 'nav.inventory' },
-  { id: 'archives', to: '/archives', icon: Archive, labelKey: 'nav.archives' },
   { id: 'queue', to: '/queue', icon: ListOrdered, labelKey: 'nav.queue' },
-  { id: 'projects', to: '/projects', icon: FolderKanban, labelKey: 'nav.projects' },
   { id: 'files', to: '/files', icon: FolderOpen, labelKey: 'nav.files' },
   // Id kept from when the page was MakerWorld-only, so saved sidebar orders and hidden items still apply.
   { id: 'makerworld', to: '/model-sources', icon: Globe, labelKey: 'nav.modelSources' },
+  { id: 'projects', to: '/projects', icon: FolderKanban, labelKey: 'nav.projects' },
+  { id: 'inventory', to: '/inventory', icon: Disc3, labelKey: 'nav.inventory' },
+  { id: 'archives', to: '/archives', icon: Archive, labelKey: 'nav.archives' },
   { id: 'profiles', to: '/profiles', icon: Cloud, labelKey: 'nav.profiles' },
   { id: 'maintenance', to: '/maintenance', icon: Wrench, labelKey: 'nav.maintenance' },
   { id: 'stats', to: '/stats', icon: BarChart3, labelKey: 'nav.stats' },
@@ -85,26 +84,10 @@ export function setDefaultView(path: string) {
 export function Layout() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { mode, resolvedMode, toggleMode } = useTheme();
+  const { mode, toggleMode } = useTheme();
   const { t } = useTranslation();
-  const isSidebarCompact = useIsSidebarCompact();
-
-  // Bug-report panel state lives here because the trigger moves (#2750,
-  // reporter @goodjaltman). Below the sidebar-compact breakpoint the floating
-  // disc is replaced by a button in the compact header: the bottom-right corner
-  // is the most contended region in the app — the Profiles scroll-to-top FAB,
-  // the floating camera window and its resize handle, the Group Edit save bar,
-  // the bulk-selection toolbars, and the File Manager / Archives per-card
-  // action buttons all live there — and a fixed 48px disc sits on top of
-  // whichever of them happens to be underneath. Moving out of the corner is
-  // the only fix that covers in-flow content as well as fixed overlays.
   const [bugReportOpen, setBugReportOpen] = useState(false);
-  // A bug-report logging run survives the panel being closed (#2847). The
-  // floating disc shows that itself; the compact header's button and the
-  // debug-logging banner need telling.
   const [bugReportLogging, setBugReportLogging] = useState(false);
-  // The camera list (#2737), also opened with the C key: from the Printers row
-  // of the sidebar, or from the compact header when the sidebar is a drawer.
   const [cameraListOpen, setCameraListOpen] = useState(false);
 
   // Theme toggle: mode → icon and tooltip
@@ -121,11 +104,9 @@ export function Layout() {
   const [showChangePasswordModal, setShowChangePasswordModal] = useState(false);
   const [changePasswordData, setChangePasswordData] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
   const [changePasswordLoading, setChangePasswordLoading] = useState(false);
-  const [sidebarExpanded, setSidebarExpanded] = useState(() => {
-    const stored = localStorage.getItem('sidebarExpanded');
-    return stored !== 'false';
-  });
-  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const navigationDialog = useRef<HTMLDialogElement>(null);
+  const [navigationOpen, setNavigationOpen] = useState(false);
+  const toolsMenu = useRef<HTMLDetailsElement>(null);
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [showSwitchbar, setShowSwitchbar] = useState(false);
   const defaultSidebarOrder = useMemo(() => defaultNavItems.map(i => i.id), []);
@@ -179,7 +160,7 @@ export function Layout() {
   const [announcementsOpen, setAnnouncementsOpen] = useState(false);
   const [announcementFocus, setAnnouncementFocus] = useState<string | null>(null);
   const openAnnouncements = useCallback((focusId?: string) => {
-    setMobileDrawerOpen(false);
+    if (navigationDialog.current?.open) navigationDialog.current.close();
     setAnnouncementFocus(focusId ?? null);
     setAnnouncementsOpen(true);
   }, []);
@@ -461,10 +442,6 @@ export function Layout() {
   }, [location.pathname, navigate]);
 
   useEffect(() => {
-    localStorage.setItem('sidebarExpanded', String(sidebarExpanded));
-  }, [sidebarExpanded]);
-
-  useEffect(() => {
     const refreshSidebarLayout = () => {
       setSidebarOrder(getSidebarOrder(defaultSidebarOrder));
       setHiddenSystemItemIds(getHiddenSidebarSystemItemIds());
@@ -477,12 +454,10 @@ export function Layout() {
     };
   }, [defaultSidebarOrder]);
 
-  // Close compact drawer on navigation
   useEffect(() => {
-    if (isSidebarCompact) {
-      setMobileDrawerOpen(false);
-    }
-  }, [location.pathname, isSidebarCompact]);
+    if (navigationDialog.current?.open) navigationDialog.current.close();
+    toolsMenu.current?.removeAttribute('open');
+  }, [location.pathname]);
 
   // Listen for plate detection warnings (objects on plate, print paused)
   // Only show to users with printers:control permission
@@ -620,74 +595,8 @@ export function Layout() {
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [handleKeyDown]);
 
-  const navLabelsVisible = isSidebarCompact || sidebarExpanded;
-  const navItemClassName = `workspace-nav-item flex items-center rounded-md text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-workspace-focus ${isSidebarCompact ? 'min-h-[44px]' : 'min-h-[36px]'} ${navLabelsVisible ? 'gap-2.5 px-3' : 'justify-center px-2'}`;
-
-  return (
-    <div className="flex min-h-screen">
-      {/* Compact Header */}
-      {isSidebarCompact && (
-        <header className="fixed top-0 left-0 right-0 z-40 h-14 bg-workspace-chrome border-b border-workspace-line flex items-center px-4">
-          <button
-            onClick={() => setMobileDrawerOpen(true)}
-            className="p-2 -ml-2 rounded-lg hover:bg-bambu-dark-tertiary transition-colors"
-            aria-label={t('layout.openMenu')}
-          >
-            <Menu className="w-6 h-6 text-white" />
-          </button>
-          <img
-            src={resolvedMode === 'dark' ? '/img/bambuddy_logo_dark_transparent.png' : '/img/bambuddy_logo_light.png'}
-            alt="Bambuddy"
-            className="h-7 ml-3"
-          />
-          {/* A camera from any page (#2737), beside the bug report. */}
-          <div className="ml-auto flex items-center">
-            {/* What the queue waits on (#3615) */}
-            <QueueTodoLauncher />
-            <CameraLauncher placement="down" open={cameraListOpen} onOpenChange={setCameraListOpen} />
-          </div>
-          {/* Bug report — the compact-layout home of the floating bubble. */}
-          <button
-            onClick={() => setBugReportOpen(true)}
-            className={`p-2 -mr-2 rounded-lg hover:bg-bambu-dark-tertiary transition-colors ${
-              bugReportLogging ? 'text-amber-500' : 'text-red-500'
-            }`}
-            title={bugReportLogging ? t('bugReport.resumeReport') : t('bugReport.title')}
-            aria-label={bugReportLogging ? t('bugReport.resumeReport') : t('bugReport.title')}
-          >
-            <Bug className={`w-5 h-5 ${bugReportLogging ? 'animate-pulse' : ''}`} />
-          </button>
-        </header>
-      )}
-
-      {/* Compact Drawer Backdrop */}
-      {isSidebarCompact && mobileDrawerOpen && (
-        <div
-          className="fixed inset-0 bg-black/60 z-40 transition-opacity"
-          onClick={() => setMobileDrawerOpen(false)}
-        />
-      )}
-
-      {/* Sidebar / Mobile Drawer */}
-      <aside
-        className={`bg-workspace-chrome border-r border-workspace-line flex flex-col transition-all duration-300 ${
-          isSidebarCompact
-            ? `fixed inset-y-0 left-0 z-50 w-72 transform ${mobileDrawerOpen ? 'translate-x-0' : '-translate-x-full'}`
-            : `fixed inset-y-0 left-0 z-30 ${sidebarExpanded ? 'w-64' : 'w-16'}`
-        }`}
-      >
-        {/* Logo */}
-        <div className={`h-16 shrink-0 border-b border-workspace-line flex items-center ${navLabelsVisible ? 'px-5' : 'justify-center p-2'}`}>
-          <img
-            src={resolvedMode === 'dark' ? '/img/bambuddy_logo_dark_transparent.png' : '/img/bambuddy_logo_light.png'}
-            alt="Bambuddy"
-            className={navLabelsVisible ? 'h-10 w-auto' : 'h-8 w-8 object-cover object-left'}
-          />
-        </div>
-
-        {/* Navigation */}
-        <nav className="flex-1 px-2 py-3 overflow-y-auto">
-          <ul className="space-y-1">
+  const navigationItems = (
+    <ul className="workspace-nav-list">
             {orderedSidebarIds.map((id) => {
               const isExternal = isExternalSidebarItemId(id);
 
@@ -727,20 +636,20 @@ export function Layout() {
                         href={link.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className={navItemClassName}
+                        className="workspace-nav-item"
                         title={link.name}
                       >
                         {linkIcon}
-                        {navLabelsVisible && <span className="min-w-0 truncate">{link.name}</span>}
+                        <span className="min-w-0 truncate">{link.name}</span>
                       </a>
                     ) : (
                       <NavLink
                         to={`/external/${link.id}`}
-                        className={navItemClassName}
+                        className="workspace-nav-item"
                         title={link.name}
                       >
                         {linkIcon}
-                        {navLabelsVisible && <span className="min-w-0 truncate">{link.name}</span>}
+                        <span className="min-w-0 truncate">{link.name}</span>
                       </NavLink>
                     )}
                   </li>
@@ -758,33 +667,12 @@ export function Layout() {
                 const showBadge = showQueueBadge || showUploadsBadge;
                 const showClearPlateDot = id === 'printers' && needsClearPlate;
 
-                const expanded = navLabelsVisible;
-                // The camera list from any page (#2737), on the row of the page
-                // the cameras belong to. The drawer's copy is not the one the C
-                // key opens: in the compact layout that is the header's.
-                const cameraLauncher = id === 'printers' && (
-                  // Collapsed, the row is 48px wide and the nav clips anything
-                  // past it: a 16px corner button, shown on hover or focus.
-                  <div
-                    className={`absolute ${
-                      expanded
-                        ? 'right-2 top-1/2 -translate-y-1/2'
-                        : `right-0 top-0.5 ${cameraListOpen ? '' : 'opacity-0 group-hover/printers:opacity-100 focus-within:opacity-100'}`
-                    }`}
-                  >
-                    <CameraLauncher
-                      placement="side"
-                      size={expanded ? 'sm' : 'xs'}
-                      {...(isSidebarCompact ? {} : { open: cameraListOpen, onOpenChange: setCameraListOpen })}
-                    />
-                  </div>
-                );
-
                 return (
-                  <li key={id} className={id === 'printers' ? 'relative group/printers' : undefined}>
+                  <li key={id}>
                     <NavLink
                       to={to}
-                      className={navItemClassName}
+                      end={to === '/'}
+                      className="workspace-nav-item"
                       title={t(labelKey)}
                     >
                       <div className="relative">
@@ -800,262 +688,125 @@ export function Layout() {
                           </span>
                         )}
                       </div>
-                      {navLabelsVisible && <span className={`min-w-0 truncate ${id === 'printers' ? 'pr-7' : ''}`}>{t(labelKey)}</span>}
+                      <span className="min-w-0 truncate">{t(labelKey)}</span>
                     </NavLink>
-                    {cameraLauncher}
                   </li>
                 );
               }
             })}
-          </ul>
-        </nav>
+    </ul>
+  );
+  const menuLabel = t('layout.openMenu');
+  const navigationLabel = t('layout.navigation', { defaultValue: 'Workspace navigation' });
+  const version = versionInfo?.version;
 
-        {/* Collapse toggle - hide on compact sidebar */}
-        {!isSidebarCompact && (
+  return (
+    <div className="workspace-shell">
+      <header className="workspace-header">
+        <div className="workspace-identity">
+          <Link to="/" className="workspace-brand">
+            <span className="workspace-brand-mark"><Printer aria-hidden="true" /></span>
+            <span>Bambuddy</span>
+          </Link>
           <button
-            onClick={() => setSidebarExpanded(!sidebarExpanded)}
-            className="p-2 mx-2 mb-2 rounded-lg hover:bg-bambu-dark-tertiary transition-colors text-bambu-gray-light hover:text-white flex items-center justify-center"
-            title={sidebarExpanded ? t('nav.collapseSidebar') : t('nav.expandSidebar')}
+            type="button"
+            className="workspace-navigation-trigger"
+            aria-label={menuLabel}
+            aria-haspopup="dialog"
+            title={menuLabel}
+            onClick={() => {
+              navigationDialog.current?.showModal();
+              setNavigationOpen(true);
+            }}
           >
-            {sidebarExpanded ? (
-              <ChevronLeft className="w-5 h-5" />
-            ) : (
-              <ChevronRight className="w-5 h-5" />
-            )}
+            <Menu aria-hidden="true" />
           </button>
-        )}
-
-        {/* Footer */}
-        <div className="flex-shrink-0 p-2 border-t border-bambu-dark-tertiary">
-          {isSidebarCompact || sidebarExpanded ? (
-            <div className="flex flex-col gap-2">
-              {/* Top row: icons, 32px each with no gap. Up to eight (to do,
-                  announcements, System, GitHub, shortcuts, theme, account,
-                  logout) can exceed the 239px of an expanded sidebar; the row
-                  wraps onto a second line then. */}
-              <div className="flex items-center justify-center flex-wrap [&>a]:p-1.5 [&>button]:p-1.5 [&>span]:p-1.5 [&>div>button]:p-1.5">
-                {hasSwitchbarPlugs && (
-                  <div className="relative">
-                    <button
-                      onMouseEnter={() => setShowSwitchbar(true)}
-                      className={`p-2 rounded-lg hover:bg-bambu-dark-tertiary transition-colors ${
-                        showSwitchbar ? 'text-bambu-green' : 'text-bambu-gray-light hover:text-white'
-                      }`}
-                      title={t('nav.smartSwitches', { defaultValue: 'Smart Switches' })}
-                    >
-                      <Plug className="w-5 h-5" />
-                    </button>
-                    {showSwitchbar && (
-                      <SwitchbarPopover onClose={() => setShowSwitchbar(false)} />
-                    )}
-                  </div>
-                )}
-                {!isSidebarCompact && <QueueTodoLauncher sidebarExpanded />}
-                {announcementsVisible && (
-                  <button
-                    onClick={() => openAnnouncements()}
-                    className="relative p-2 rounded-lg hover:bg-bambu-dark-tertiary transition-colors text-bambu-gray-light hover:text-white"
-                    title={t('announcements.title')}
-                    aria-label={
-                      unreadAnnouncements.length > 0
-                        ? t('announcements.unread', { count: unreadAnnouncements.length })
-                        : t('announcements.title')
-                    }
-                  >
-                    <Megaphone className="w-5 h-5" />
-                    {unreadAnnouncements.length > 0 && (
-                      <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 flex items-center justify-center text-[10px] font-bold rounded-full bg-bambu-green text-white">
-                        {unreadAnnouncements.length}
-                      </span>
-                    )}
-                  </button>
-                )}
-                {hasPermission('system:read') ? (
-                  <NavLink
-                    to="/system"
-                    className={({ isActive }) =>
-                      `p-2 rounded-lg hover:bg-bambu-dark-tertiary transition-colors ${
-                        isActive ? 'text-bambu-green' : 'text-bambu-gray-light hover:text-white'
-                      }`
-                    }
-                    title={t('nav.system')}
-                  >
-                    <Info className="w-5 h-5" />
-                  </NavLink>
-                ) : (
-                  <span
-                    className="p-2 rounded-lg text-bambu-gray/50 cursor-not-allowed"
-                    title={t('layout.noPermissionSystemInfo')}
-                  >
-                    <Info className="w-5 h-5" />
-                  </span>
-                )}
-                <InstallAppButton />
-                <a
-                  href="https://github.com/maziggy/bambuddy"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-2 rounded-lg hover:bg-bambu-dark-tertiary transition-colors text-bambu-gray-light hover:text-white"
-                  title={t('nav.viewOnGithub')}
-                >
-                  <Github className="w-5 h-5" />
-                </a>
-                <button
-                  onClick={() => setShowShortcuts(true)}
-                  className="p-2 rounded-lg hover:bg-bambu-dark-tertiary transition-colors text-bambu-gray-light hover:text-white"
-                  title={t('nav.keyboardShortcuts')}
-                >
-                  <Keyboard className="w-5 h-5" />
-                </button>
-                <button
-                  onClick={toggleMode}
-                  className="p-2 rounded-lg hover:bg-bambu-dark-tertiary transition-colors text-bambu-gray-light hover:text-white"
-                  title={themeSwitchTitle}
-                >
-                  <ThemeIcon className="w-5 h-5" />
-                </button>
-                {/* Auth off: no account menu, so the language gets its own button (#3623). */}
-                {!authEnabled && <LanguageMenu />}
-                {authEnabled && user && (
-                  <>
-                    <AccountMenu username={user.username} onChangePassword={() => setShowChangePasswordModal(true)} />
-                    <button
-                      onClick={logout}
-                      className="p-2 rounded-lg hover:bg-bambu-dark-tertiary transition-colors text-bambu-gray-light hover:text-white"
-                      title={t('nav.logout', { defaultValue: 'Logout' })}
-                    >
-                      <LogOut className="w-5 h-5" />
-                    </button>
-                  </>
-                )}
-              </div>
-              {/* Bottom row: version */}
-              <div className="flex items-center justify-center gap-2">
-                <span className="text-sm text-bambu-gray">v{versionInfo?.version || '...'}</span>
-                {updateCheck?.update_available && (
-                  <button
-                    onClick={() => navigate('/settings')}
-                    className="flex items-center gap-1 text-xs text-bambu-green hover:text-bambu-green/80 transition-colors"
-                    title={t('nav.updateAvailable', { version: updateCheck.latest_version })}
-                  >
-                    <ArrowUpCircle className="w-4 h-4" />
-                    <span>{t('nav.update')}</span>
-                  </button>
-                )}
-              </div>
-            </div>
-          ) : (
-            <div className="flex flex-col items-center gap-1 overflow-y-auto max-h-[50vh]">
-              {updateCheck?.update_available && (
-                <button
-                  onClick={() => navigate('/settings')}
-                  className="p-2 rounded-lg hover:bg-bambu-dark-tertiary transition-colors text-bambu-green hover:text-bambu-green/80"
-                  title={t('nav.updateAvailable', { version: updateCheck.latest_version })}
-                >
-                  <ArrowUpCircle className="w-5 h-5" />
-                </button>
-              )}
-              {hasSwitchbarPlugs && (
-                <div className="relative">
-                  <button
-                    onMouseEnter={() => setShowSwitchbar(true)}
-                    className={`p-2 rounded-lg hover:bg-bambu-dark-tertiary transition-colors ${
-                      showSwitchbar ? 'text-bambu-green' : 'text-bambu-gray-light hover:text-white'
-                    }`}
-                    title={t('nav.smartSwitches', { defaultValue: 'Smart Switches' })}
-                  >
-                    <Plug className="w-5 h-5" />
-                  </button>
-                  {showSwitchbar && (
-                    <SwitchbarPopover onClose={() => setShowSwitchbar(false)} />
-                  )}
-                </div>
-              )}
-              <QueueTodoLauncher sidebarExpanded={sidebarExpanded} />
-              {announcementsVisible && (
-                <button
-                  onClick={() => openAnnouncements()}
-                  className="relative p-2 rounded-lg hover:bg-bambu-dark-tertiary transition-colors text-bambu-gray-light hover:text-white"
-                  title={t('announcements.title')}
-                  aria-label={
-                    unreadAnnouncements.length > 0
-                      ? t('announcements.unread', { count: unreadAnnouncements.length })
-                      : t('announcements.title')
-                  }
-                >
-                  <Megaphone className="w-5 h-5" />
-                  {unreadAnnouncements.length > 0 && (
-                    <span className="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-bambu-green ring-2 ring-bambu-dark-secondary" />
-                  )}
-                </button>
-              )}
-              {hasPermission('system:read') ? (
-                <NavLink
-                  to="/system"
-                  className={({ isActive }) =>
-                    `p-2 rounded-lg hover:bg-bambu-dark-tertiary transition-colors ${
-                      isActive ? 'text-bambu-green' : 'text-bambu-gray-light hover:text-white'
-                    }`
-                  }
-                  title={t('nav.system')}
-                >
-                  <Info className="w-5 h-5" />
-                </NavLink>
-              ) : (
-                <span
-                  className="p-2 rounded-lg text-bambu-gray/50 cursor-not-allowed"
-                  title={t('layout.noPermissionSystemInfo')}
-                >
-                  <Info className="w-5 h-5" />
-                </span>
-              )}
-              <InstallAppButton />
-              <a
-                href="https://github.com/maziggy/bambuddy"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2 rounded-lg hover:bg-bambu-dark-tertiary transition-colors text-bambu-gray-light hover:text-white"
-                title={t('nav.viewOnGithub')}
-              >
-                <Github className="w-5 h-5" />
-              </a>
-              <button
-                onClick={() => setShowShortcuts(true)}
-                className="p-2 rounded-lg hover:bg-bambu-dark-tertiary transition-colors text-bambu-gray-light hover:text-white"
-                title={t('nav.keyboardShortcuts')}
-              >
-                <Keyboard className="w-5 h-5" />
-              </button>
-              <button
-                onClick={toggleMode}
-                className="p-2 rounded-lg hover:bg-bambu-dark-tertiary transition-colors text-bambu-gray-light hover:text-white"
-                title={themeSwitchTitle}
-              >
-                <ThemeIcon className="w-5 h-5" />
-              </button>
-              {/* Auth off: no account menu, so the language gets its own button (#3623). */}
-              {!authEnabled && <LanguageMenu />}
-              {authEnabled && user && (
-                <>
-                  <AccountMenu username={user.username} onChangePassword={() => setShowChangePasswordModal(true)} />
-                  <button
-                    onClick={logout}
-                    className="p-2 rounded-lg hover:bg-bambu-dark-tertiary transition-colors text-bambu-gray-light hover:text-white"
-                    title={t('nav.logout', { defaultValue: 'Logout' })}
-                  >
-                    <LogOut className="w-5 h-5" />
-                  </button>
-                </>
-              )}
-            </div>
-          )}
         </div>
-      </aside>
+        <div className="workspace-tools">
+          <div className="workspace-monitoring">
+            <QueueTodoLauncher placement="header" />
+            <CameraLauncher placement="down" open={cameraListOpen} onOpenChange={setCameraListOpen} />
+          </div>
+          <div className="workspace-account">
+            {!authEnabled && <LanguageMenu />}
+            <button type="button" className="workspace-icon-button workspace-theme" onClick={toggleMode} title={themeSwitchTitle} aria-label={themeSwitchTitle}>
+              <ThemeIcon aria-hidden="true" />
+            </button>
+            {authEnabled && user && (
+              <AccountMenu username={user.username} onChangePassword={() => setShowChangePasswordModal(true)} />
+            )}
+            <details ref={toolsMenu} className="workspace-tools-menu" onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+            }} onKeyDown={(event) => {
+              if (event.key === 'Escape') {
+                event.currentTarget.open = false;
+                event.currentTarget.querySelector('summary')?.focus();
+              }
+            }}>
+              <summary className="workspace-icon-button" aria-label={t('common.more', { defaultValue: 'More' })}>
+                <Ellipsis aria-hidden="true" />
+                {bugReportLogging && <span className="workspace-tool-dot" />}
+              </summary>
+              <div className="workspace-tools-panel">
+                <button type="button" onClick={toggleMode} className="workspace-menu-theme">
+                  <ThemeIcon aria-hidden="true" />{themeSwitchTitle}
+                </button>
+                {announcementsVisible && (
+                  <button type="button" onClick={() => { toolsMenu.current?.removeAttribute('open'); openAnnouncements(); }}>
+                    <Megaphone aria-hidden="true" />
+                    {t('announcements.title')}
+                    {unreadAnnouncements.length > 0 && <span className="workspace-count">{unreadAnnouncements.length}</span>}
+                  </button>
+                )}
+                {hasPermission('system:read') && <Link to="/system"><Info aria-hidden="true" />{t('nav.system')}</Link>}
+                <button type="button" onClick={() => { toolsMenu.current?.removeAttribute('open'); setShowShortcuts(true); }}>
+                  <Keyboard aria-hidden="true" />{t('nav.keyboardShortcuts')}
+                </button>
+                <button type="button" onClick={() => { toolsMenu.current?.removeAttribute('open'); setBugReportOpen(true); }}>
+                  <Bug className={bugReportLogging ? 'text-amber-500' : ''} aria-hidden="true" />
+                  {bugReportLogging ? t('bugReport.resumeReport') : t('bugReport.title')}
+                </button>
+                <a href="https://github.com/maziggy/bambuddy" target="_blank" rel="noopener noreferrer">
+                  <Github aria-hidden="true" />{t('nav.viewOnGithub')}
+                </a>
+                <InstallAppButton />
+                {authEnabled && user && <button type="button" onClick={logout}><LogOut aria-hidden="true" />{t('nav.logout')}</button>}
+                <div className="workspace-menu-status">
+                  {version && <span>v{version}</span>}
+                  {updateCheck?.update_available && <Link to="/settings"><ArrowUpCircle aria-hidden="true" />{t('nav.update')}</Link>}
+                </div>
+              </div>
+            </details>
+            {hasSwitchbarPlugs && (
+              <div className="relative">
+                <button type="button" className="workspace-icon-button" onClick={() => setShowSwitchbar(open => !open)}
+                  aria-expanded={showSwitchbar} aria-label={t('nav.smartSwitches')}>
+                  <Plug aria-hidden="true" />
+                </button>
+                {showSwitchbar && <SwitchbarPopover placement="down" onClose={() => setShowSwitchbar(false)} />}
+              </div>
+            )}
+          </div>
+        </div>
+      </header>
+      <nav aria-label={navigationLabel} className="workspace-taskbar">
+        {navigationItems}
+      </nav>
+      <dialog ref={navigationDialog} className="workspace-navigation-dialog" aria-label={navigationLabel} onClose={() => setNavigationOpen(false)} onClick={(event) => {
+        if (event.target === event.currentTarget) event.currentTarget.close();
+      }}>
+        <div className="workspace-navigation-panel">
+          <div className="workspace-navigation-heading">
+            <strong>{navigationLabel}</strong>
+            <button type="button" className="workspace-icon-button" aria-label={t('common.close')} onClick={() => navigationDialog.current?.close()}>
+              <X aria-hidden="true" />
+            </button>
+          </div>
+          {navigationOpen && <nav aria-label={navigationLabel}>{navigationItems}</nav>}
+        </div>
+      </dialog>
 
-      {/* Main content */}
-      <main className={`workspace-main flex-1 bg-bambu-dark overflow-auto transition-all duration-300 ${
-        isSidebarCompact ? 'mt-14' : sidebarExpanded ? 'ml-64' : 'ml-16'
-      }`}>
+      <main className="workspace-main">
         {/* Debug logging indicator */}
         {debugLoggingState?.enabled && (
           <div className="bg-amber-100 dark:bg-amber-500/20 border-b border-amber-300 dark:border-amber-500/30 px-4 py-2 flex items-center justify-between">
@@ -1365,13 +1116,8 @@ export function Layout() {
           </Card>
         </ScrollableModalOverlay>
       )}
-      {/* The panel always mounts here, at the Layout root. It must not move
-          into the header alongside its compact-layout trigger: the header is
-          `fixed z-40` and so its own stacking context, which would cap the
-          z-50 panel at the header's level and bury it under every ordinary
-          modal in the app. */}
       <BugReportBubble
-        showTrigger={!isSidebarCompact}
+        showTrigger={false}
         open={bugReportOpen}
         onOpenChange={setBugReportOpen}
         onLoggingChange={setBugReportLogging}

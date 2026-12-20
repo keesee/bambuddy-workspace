@@ -2921,15 +2921,15 @@ export function ProfilesPage() {
   }
 
   return (
-    <div className="p-4 md:p-8">
+    <div className="workspace-page">
       {/* Page Header */}
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-white flex items-center gap-3">
-          <Cloud className="w-7 h-7 text-bambu-green" />
+      <header className="workspace-command">
+        <h1 className="workspace-title">
+          <Cloud aria-hidden="true" />
           {t('profiles.title')}
         </h1>
         <p className="text-bambu-gray mt-1">{t('profiles.subtitle')}</p>
-      </div>
+      </header>
 
       {/* Tab Navigation */}
       <div className="flex border-b border-bambu-dark-tertiary mb-6">

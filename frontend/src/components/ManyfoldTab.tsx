@@ -26,6 +26,7 @@ import {
   type ManyfoldModel,
 } from '../api/client';
 import { Button } from './Button';
+import { WorkspaceEmpty } from './WorkspaceEmpty';
 import { Card, CardContent, CardHeader } from './Card';
 import { ConfirmModal } from './ConfirmModal';
 import { SliceModal, type SliceSource } from './SliceModal';
@@ -167,21 +168,16 @@ function ManyfoldConnectionCard({ onDone }: { onDone?: () => void }) {
     },
   });
 
-  const fieldClass =
-    'w-full px-3 py-2 bg-bambu-dark border border-bambu-dark-tertiary rounded-lg text-white text-sm focus:border-bambu-green focus:outline-none';
+  const fieldClass = 'workspace-input w-full';
 
   return (
-    <Card>
-      <CardHeader>
-        <h2 className="text-lg font-semibold text-white flex items-center gap-2">
-          <SettingsIcon className="w-5 h-5 text-bambu-green" />
-          {t('manyfold.connectionTitle')}
-        </h2>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <p className="text-sm text-bambu-gray">{t('manyfold.connectionHelp')}</p>
-        <form
-          className="space-y-3"
+    <section className="workspace-source-panel">
+      <header className="workspace-panel-heading">
+        <h2>{t('manyfold.connectionTitle')}</h2>
+        <p>{t('manyfold.connectionHelp')}</p>
+      </header>
+      <form
+        className="workspace-connection-form"
           onSubmit={(e) => {
             e.preventDefault();
             if (complete) saveMutation.mutate();
@@ -271,7 +267,6 @@ function ManyfoldConnectionCard({ onDone }: { onDone?: () => void }) {
             )}
           </div>
         </form>
-      </CardContent>
       {confirmDisconnect && (
         <ConfirmModal
           title={t('manyfold.disconnectTitle')}
@@ -283,7 +278,7 @@ function ManyfoldConnectionCard({ onDone }: { onDone?: () => void }) {
           onConfirm={() => disconnectMutation.mutate()}
         />
       )}
-    </Card>
+    </section>
   );
 }
 
@@ -747,14 +742,7 @@ export function ManyfoldTab() {
         {canConfigure ? (
           <ManyfoldConnectionCard onDone={configured ? () => setEditingConnection(false) : undefined} />
         ) : (
-          <Card>
-            <CardContent>
-              <div className="py-2">
-                <p className="font-medium text-white">{t('manyfold.notConnectedTitle')}</p>
-                <p className="text-sm text-bambu-gray mt-1">{t('manyfold.notConnectedBody')}</p>
-              </div>
-            </CardContent>
-          </Card>
+          <WorkspaceEmpty icon={Box} title={t('manyfold.notConnectedTitle')} description={t('manyfold.notConnectedBody')} />
         )}
       </div>
     );

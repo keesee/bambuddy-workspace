@@ -419,26 +419,37 @@ export function MakerworldPage({ embedded = false }: { embedded?: boolean } = {}
   const downloadCount = pickNumber(design, 'downloadCount');
 
   return (
-    <div className={embedded ? 'space-y-6' : 'p-4 md:p-8 max-w-screen-2xl space-y-6'}>
-      {embedded ? (
-        <p className="text-bambu-gray">{t('makerworld.description')}</p>
-      ) : (
-        <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-3">
-            <Globe className="w-7 h-7 text-bambu-green" />
-            {t('makerworld.title')}
-          </h1>
-          <p className="text-bambu-gray mt-1">
-            {t('makerworld.description')}
-          </p>
-        </div>
+    <div className={embedded ? 'space-y-4' : 'workspace-page space-y-4'}>
+      {!embedded && (
+        <header className="workspace-command">
+          <h1 className="workspace-title"><Globe aria-hidden="true" />{t('makerworld.title')}</h1>
+        </header>
       )}
 
-      {/* Two-column layout: main flow on the left, sticky "Recent imports"
-          sidebar on the right at lg+. Collapses to single column on narrow
-          screens (tablet/phone), with the sidebar tucked below the main flow. */}
-      <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
-        <div className="space-y-6 min-w-0">
+      <div className="workspace-source-grid">
+        <div className="space-y-4 min-w-0">
+          <section className="workspace-source-panel">
+            <header className="workspace-panel-heading">
+              <h2>{t('makerworld.pasteUrlHeader')}</h2>
+              <p>{t('makerworld.description')}</p>
+            </header>
+            <form onSubmit={handleResolve} className="workspace-source-form">
+              <input
+                type="text"
+                inputMode="url"
+                value={urlInput}
+                onChange={(e) => setUrlInput(e.target.value)}
+                aria-label={t('makerworld.pasteUrlHeader')}
+                placeholder={t('makerworld.pasteUrlPlaceholder')}
+                className="workspace-input"
+                autoComplete="off"
+              />
+              <Button type="submit" size="sm" disabled={!urlInput.trim() || resolveMutation.isPending}>
+                {t('makerworld.resolveButton')}
+                {resolveMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowRight className="w-4 h-4" />}
+              </Button>
+            </form>
+          </section>
       {!canDownload && (
         <Card className="border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20">
           <CardContent>
@@ -463,36 +474,6 @@ export function MakerworldPage({ embedded = false }: { embedded?: boolean } = {}
           </CardContent>
         </Card>
       )}
-
-      <Card>
-        <CardHeader>
-          <h2 className="text-lg font-semibold">{t('makerworld.pasteUrlHeader')}</h2>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleResolve} className="flex gap-2">
-            <input
-              type="text"
-              value={urlInput}
-              onChange={(e) => setUrlInput(e.target.value)}
-              placeholder={t('makerworld.pasteUrlPlaceholder')}
-              className="flex-1 min-w-0 px-3 py-2 border rounded bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-700"
-              autoComplete="off"
-            />
-            <Button
-              type="submit"
-              variant="primary"
-              disabled={!urlInput.trim() || resolveMutation.isPending}
-            >
-              {resolveMutation.isPending ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <ArrowRight className="w-4 h-4" />
-              )}
-              <span className="ml-2">{t('makerworld.resolveButton')}</span>
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
 
       {resolved && (
         <Card>
@@ -841,21 +822,20 @@ export function MakerworldPage({ embedded = false }: { embedded?: boolean } = {}
 
         </div>
 
-        {/* Right column — Recent imports sidebar. Sticky at lg+ so it stays
-            reachable while browsing long plate lists. Vertical list here,
-            not the horizontal scroll we used in the bottom-of-page layout. */}
-        <aside className="lg:sticky lg:top-6 lg:self-start min-w-0">
-          {recentQuery.data && recentQuery.data.length > 0 && (
-            <Card>
-              <CardHeader>
-                <h2 className="text-base font-semibold">{t('makerworld.recentImportsHeader')}</h2>
-              </CardHeader>
-              <CardContent>
-                <div className="flex flex-col gap-2 max-h-[28rem] overflow-y-auto -mx-2 px-2">
+        <aside className="workspace-source-panel min-w-0 self-start">
+          <header className="workspace-panel-heading">
+            <h2>{t('makerworld.recentImportsHeader')}</h2>
+          </header>
+          {recentQuery.isLoading ? (
+            <p className="workspace-panel-message">{t('common.loading')}</p>
+          ) : recentQuery.isError ? (
+            <p role="status" className="workspace-panel-message">{t('common.error')}</p>
+          ) : recentQuery.data?.length ? (
+            <ul className="workspace-source-rows max-h-[28rem] overflow-y-auto">
                   {recentQuery.data.map((item: MakerworldRecentImport) => (
-                    <div
+                    <li
                       key={item.library_file_id}
-                      className="flex gap-2 p-2 border rounded border-gray-200 dark:border-gray-700"
+                      className="flex gap-2 p-2"
                     >
                       {item.thumbnail_path ? (
                         <img
@@ -921,11 +901,11 @@ export function MakerworldPage({ embedded = false }: { embedded?: boolean } = {}
                           )}
                         </div>
                       </div>
-                    </div>
+                    </li>
                   ))}
-                </div>
-              </CardContent>
-            </Card>
+            </ul>
+          ) : (
+            <p className="workspace-panel-message">{t('makerworld.noRecentImports', { defaultValue: 'Imported models appear here.' })}</p>
           )}
         </aside>
       </div>

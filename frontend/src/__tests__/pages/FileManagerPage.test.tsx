@@ -299,17 +299,22 @@ describe('FileManagerPage', () => {
       });
     });
 
-    it('wraps the header buttons onto more lines instead of running off a narrow screen (#3295)', async () => {
-      // Up to nine controls sit in this row. Without wrapping they pushed
-      // the whole page sideways on a phone. jsdom does no layout, so this
-      // pins the classes that let the row wrap, and next to the title take
-      // only the room left over rather than squeezing the title.
+    it('keeps primary buttons in the responsive header and secondary actions in a disclosure (#3295)', async () => {
       render(<FileManagerPage />);
 
       const upload = await screen.findByRole('button', { name: /upload/i });
       const row = upload.parentElement as HTMLElement;
       expect(row).toContainElement(screen.getByRole('button', { name: /new folder/i }));
-      expect(row.className.split(/\s+/)).toEqual(expect.arrayContaining(['flex-wrap', 'min-w-0', 'sm:justify-end', 'sm:flex-1']));
+      expect(row).toHaveClass('workspace-command-actions');
+      const actions = within(row).getByText('Actions', { selector: 'summary' });
+      expect(actions.closest('details')).not.toHaveAttribute('open');
+      await userEvent.click(actions);
+      expect(actions.closest('details')).toHaveAttribute('open');
+      const thumbnails = within(row).getByRole('button', { name: 'Generate Thumbnails' });
+      thumbnails.focus();
+      await userEvent.keyboard('{Escape}');
+      expect(actions.closest('details')).not.toHaveAttribute('open');
+      expect(actions).toHaveFocus();
     });
   });
 
@@ -357,7 +362,7 @@ describe('FileManagerPage', () => {
       render(<FileManagerPage />);
 
       await waitFor(() => {
-        expect(screen.getByText('All Files')).toBeInTheDocument();
+        expect(within(screen.getByTestId('folder-sidebar')).getByText('All Files')).toBeInTheDocument();
       });
     });
 
@@ -549,22 +554,22 @@ describe('FileManagerPage', () => {
       // Projects), Down again moves to its sibling.
       await user.keyboard('{ArrowDown}');
       await waitFor(() => {
-        expect(activeClassOf('Art Projects')).toContain('bg-bambu-green/20');
+        expect(activeClassOf('Art Projects')).toContain('workspace-row-selected');
       });
       await user.keyboard('{ArrowDown}');
       await waitFor(() => {
-        expect(activeClassOf('Functional Parts')).toContain('bg-bambu-green/20');
+        expect(activeClassOf('Functional Parts')).toContain('workspace-row-selected');
       });
 
       // Right descends into the first child folder…
       await user.keyboard('{ArrowRight}');
       await waitFor(() => {
-        expect(activeClassOf('Brackets')).toContain('bg-bambu-green/20');
+        expect(activeClassOf('Brackets')).toContain('workspace-row-selected');
       });
       // …and Left climbs back up to the parent.
       await user.keyboard('{ArrowLeft}');
       await waitFor(() => {
-        expect(activeClassOf('Functional Parts')).toContain('bg-bambu-green/20');
+        expect(activeClassOf('Functional Parts')).toContain('workspace-row-selected');
       });
 
       // Right on a folder without child folders moves the focus into the
@@ -573,7 +578,7 @@ describe('FileManagerPage', () => {
       // be momentarily empty.
       await user.keyboard('{ArrowRight}');
       await waitFor(() => {
-        expect(activeClassOf('Brackets')).toContain('bg-bambu-green/20');
+        expect(activeClassOf('Brackets')).toContain('workspace-row-selected');
         expect(columns.getByText('clamp.stl')).toBeInTheDocument();
       });
       await user.keyboard('{ArrowRight}');
@@ -749,7 +754,7 @@ describe('FileManagerPage', () => {
       expect(within(row).getByRole('button', { name: 'Change Link...' })).toBeInTheDocument();
       expect(within(row).getByRole('button', { name: 'Delete' })).toBeInTheDocument();
       // Opening the menu did not select the folder.
-      expect(row.className).not.toContain('bg-bambu-green/20');
+      expect(row.className).not.toContain('workspace-row-selected');
 
       await user.click(within(row).getByRole('button', { name: 'Rename' }));
       expect(await screen.findByDisplayValue('Art Projects')).toBeInTheDocument();
@@ -764,7 +769,7 @@ describe('FileManagerPage', () => {
       const columns = within(screen.getByTestId('columns-view'));
       await user.keyboard('{ArrowDown}');
       const row = columns.getByText('Art Projects').closest('[data-folder-id]') as HTMLElement;
-      await waitFor(() => expect(row.className).toContain('bg-bambu-green/20'));
+      await waitFor(() => expect(row.className).toContain('workspace-row-selected'));
       // The selected row's kebab is the only folder control in the Tab order.
       expect(within(row).getByTitle('Actions')).toHaveAttribute('tabindex', '0');
       expect(
@@ -808,7 +813,7 @@ describe('FileManagerPage', () => {
       await user.keyboard('{ArrowDown}');
       const artRow = columns.getByText('Art Projects').closest('[data-folder-id]') as HTMLElement;
       const functionalRow = columns.getByText('Functional Parts').closest('[data-folder-id]') as HTMLElement;
-      await waitFor(() => expect(artRow.className).toContain('bg-bambu-green/20'));
+      await waitFor(() => expect(artRow.className).toContain('workspace-row-selected'));
 
       // Escape closes the menu and returns focus to the pane, so the arrows
       // keep walking rows instead of dying on the kebab.
@@ -819,16 +824,16 @@ describe('FileManagerPage', () => {
       expect(within(artRow).queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
       expect(document.activeElement).toBe(screen.getByTestId('columns-view'));
       await user.keyboard('{ArrowDown}');
-      await waitFor(() => expect(functionalRow.className).toContain('bg-bambu-green/20'));
+      await waitFor(() => expect(functionalRow.className).toContain('workspace-row-selected'));
       await user.keyboard('{ArrowUp}');
-      await waitFor(() => expect(artRow.className).toContain('bg-bambu-green/20'));
+      await waitFor(() => expect(artRow.className).toContain('workspace-row-selected'));
 
       // Down straight out of an open menu closes it and moves the selection.
       await user.keyboard('{ContextMenu}');
       expect(within(artRow).getByRole('button', { name: 'Delete' })).toBeInTheDocument();
       await user.keyboard('{ArrowDown}');
       expect(within(artRow).queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
-      await waitFor(() => expect(functionalRow.className).toContain('bg-bambu-green/20'));
+      await waitFor(() => expect(functionalRow.className).toContain('workspace-row-selected'));
       expect(document.activeElement).toBe(screen.getByTestId('columns-view'));
 
       // Activating an entry with Enter must not strand focus on <body>.
@@ -902,7 +907,7 @@ describe('FileManagerPage', () => {
       expect(level.getByText('Spacer').closest('[data-file-id]')?.className).toContain('ring-1');
       // Brackets is still the selection: its own files still fill the pane.
       expect(pane.getByText('clamp.stl')).toBeInTheDocument();
-      expect(level.getByText('Brackets').closest('[data-folder-id]')?.className).toContain('bg-bambu-green/20');
+      expect(level.getByText('Brackets').closest('[data-folder-id]')?.className).toContain('workspace-row-selected');
     });
 
     it('opens the preview on double-click from an intermediate column', async () => {
@@ -974,7 +979,7 @@ describe('FileManagerPage', () => {
       // Up steps back onto the folder, which stayed the selection throughout.
       await user.keyboard('{ArrowUp}');
       await waitFor(() => expect(spacerRow().className).not.toContain('ring-1'));
-      expect(level.getByText('Brackets').closest('[data-folder-id]')?.className).toContain('bg-bambu-green/20');
+      expect(level.getByText('Brackets').closest('[data-folder-id]')?.className).toContain('workspace-row-selected');
     });
 
     it('keeps the selection\'s count and actions while the selected folder\'s own pane is empty', async () => {
@@ -2086,7 +2091,7 @@ describe('FileManagerPage', () => {
       // Default mockFolders have no is_external entries → no External row.
       const { unmount } = render(<FileManagerPage />);
       await waitFor(() => {
-        expect(screen.getByText('All Files')).toBeInTheDocument();
+        expect(within(screen.getByTestId('folder-sidebar')).getByText('All Files')).toBeInTheDocument();
       });
       expect(screen.queryByText('External')).not.toBeInTheDocument();
       unmount();
@@ -2097,7 +2102,7 @@ describe('FileManagerPage', () => {
       );
       render(<FileManagerPage />);
       await waitFor(() => {
-        expect(screen.getByText('External')).toBeInTheDocument();
+        expect(within(screen.getByTestId('folder-sidebar')).getByText('External')).toBeInTheDocument();
       });
     });
 
@@ -2144,9 +2149,9 @@ describe('FileManagerPage', () => {
       const { default: userEvent } = await import('@testing-library/user-event');
       const user = userEvent.setup();
       render(<FileManagerPage />);
-      await waitFor(() => expect(screen.getByText('External')).toBeInTheDocument());
+      await waitFor(() => expect(within(screen.getByTestId('folder-sidebar')).getByText('External')).toBeInTheDocument());
 
-      await user.click(screen.getByText('External'));
+      await user.click(within(screen.getByTestId('folder-sidebar')).getByText('External'));
 
       await waitFor(() => {
         expect(scopes).toContain('external');

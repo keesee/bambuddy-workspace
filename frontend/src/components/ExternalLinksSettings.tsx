@@ -4,7 +4,6 @@ import { Eye, EyeOff, Link2, Plus, Pencil, Trash2, GripVertical, Loader2, Extern
 import { useTranslation } from 'react-i18next';
 import { api } from '../api/client';
 import type { ExternalLink } from '../api/client';
-import { Card, CardContent, CardHeader } from './Card';
 import { Button } from './Button';
 import { Toggle } from './Toggle';
 import { AddExternalLinkModal } from './AddExternalLinkModal';
@@ -198,12 +197,12 @@ export function ExternalLinksSettings() {
 
   return (
     <>
-      <Card id="card-sidebar-links">
-        <CardHeader>
+      <section id="card-sidebar-links" className="workspace-settings-panel workspace-navigation-settings">
+        <header className="workspace-panel-heading">
           <div className="flex flex-wrap items-center justify-between gap-y-2 gap-x-3">
             <div className="flex items-center gap-2">
-              <Link2 className="w-5 h-5 text-bambu-green" />
-              <h2 className="text-lg font-semibold text-white">{t('externalLinks.sidebarLayout')}</h2>
+              <Link2 className="w-4 h-4 text-bambu-gray" />
+              <h2 className="text-sm font-semibold text-white">{t('externalLinks.sidebarLayout')}</h2>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               {canSetDefaultSidebarOrder && (
@@ -226,8 +225,8 @@ export function ExternalLinksSettings() {
               </Button>
             </div>
           </div>
-        </CardHeader>
-        <CardContent>
+        </header>
+        <div className="workspace-settings-fields">
           <p className="text-sm text-bambu-gray mb-4">
             {t('externalLinks.sidebarLayoutDescription')}
           </p>
@@ -237,7 +236,7 @@ export function ExternalLinksSettings() {
               <Loader2 className="w-6 h-6 text-bambu-green animate-spin" />
             </div>
           ) : (
-            <div className="space-y-2">
+            <ol className="workspace-navigation-settings-list">
               {layoutItems.map((item) => {
                 const isHidden = item.type === 'system' && hiddenSystemItemIds.includes(item.id);
                 const isSettings = item.id === 'settings';
@@ -245,7 +244,7 @@ export function ExternalLinksSettings() {
                 if (item.type === 'system') {
                   const Icon = item.navItem.icon;
                   return (
-                    <div
+                    <li
                       key={item.id}
                       draggable
                       onDragStart={(e) => handleDragStart(e, item.id)}
@@ -253,16 +252,16 @@ export function ExternalLinksSettings() {
                       onDragLeave={() => setDragOverId(null)}
                       onDrop={(e) => handleDrop(e, item.id)}
                       onDragEnd={handleDragEnd}
-                      className={`relative flex items-center gap-3 p-3 rounded-lg bg-bambu-dark border border-bambu-dark-tertiary transition-colors ${
+                      className={`workspace-navigation-settings-row ${
                         draggedId === item.id ? 'opacity-50' : isHidden ? 'opacity-60' : ''
                       } ${
                         dragOverId === item.id && draggedId !== item.id
-                          ? 'before:absolute before:left-3 before:right-3 before:top-0 before:h-0.5 before:bg-bambu-green'
+                          ? 'before:absolute before:left-3 before:right-3 before:top-0 before:h-0.5 before:bg-workspace-action'
                           : ''
                       }`}
                     >
                       <GripVertical className="w-6 h-6 md:w-4 md:h-4 text-bambu-gray cursor-grab flex-shrink-0" />
-                      <div className="p-2 rounded-lg bg-bambu-dark-tertiary text-bambu-gray">
+                      <div className="p-1 text-bambu-gray">
                         <Icon className="w-4 h-4" />
                       </div>
                       <div className="flex-1 min-w-0">
@@ -284,14 +283,14 @@ export function ExternalLinksSettings() {
                       >
                         {isHidden ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
-                    </div>
+                    </li>
                   );
                 }
 
                 const link = item.link;
                 const Icon = getIconByName(link.icon);
                 return (
-                  <div
+                  <li
                     key={item.id}
                     draggable
                     onDragStart={(e) => handleDragStart(e, item.id)}
@@ -299,16 +298,16 @@ export function ExternalLinksSettings() {
                     onDragLeave={() => setDragOverId(null)}
                     onDrop={(e) => handleDrop(e, item.id)}
                     onDragEnd={handleDragEnd}
-                    className={`relative flex items-center gap-3 p-3 rounded-lg bg-bambu-dark border border-bambu-dark-tertiary transition-colors ${
+                    className={`workspace-navigation-settings-row ${
                       draggedId === item.id ? 'opacity-50' : ''
                     } ${
                       dragOverId === item.id && draggedId !== item.id
-                        ? 'before:absolute before:left-3 before:right-3 before:top-0 before:h-0.5 before:bg-bambu-green'
+                        ? 'before:absolute before:left-3 before:right-3 before:top-0 before:h-0.5 before:bg-workspace-action'
                         : ''
                     }`}
                   >
                     <GripVertical className="w-6 h-6 md:w-4 md:h-4 text-bambu-gray cursor-grab flex-shrink-0" />
-                    <div className="p-2 rounded-lg bg-bambu-dark-tertiary text-bambu-gray">
+                    <div className="p-1 text-bambu-gray">
                       {link.custom_icon ? (
                         <img
                           src={api.getExternalLinkIconUrl(link.id)}
@@ -343,13 +342,13 @@ export function ExternalLinksSettings() {
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
-                  </div>
+                  </li>
                 );
               })}
-            </div>
+            </ol>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
       {(showAddModal || editingLink) && (
         <AddExternalLinkModal

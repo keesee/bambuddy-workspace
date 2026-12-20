@@ -1,3 +1,4 @@
+import { WorkspaceEmpty } from '../components/WorkspaceEmpty';
 import { useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -1258,7 +1259,7 @@ export function ProjectsPage() {
   }, {} as Record<string, number>) || {};
 
   return (
-    <div className="p-4 md:p-8 space-y-8">
+    <div className="workspace-page space-y-4">
       {/* Hidden file input for import */}
       <input
         ref={fileInputRef}
@@ -1269,17 +1270,17 @@ export function ProjectsPage() {
       />
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <header className="workspace-command">
         <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-3">
-            <FolderKanban className="w-7 h-7 text-bambu-green" />
+          <h1 className="workspace-title">
+            <FolderKanban aria-hidden="true" />
             {t('projects.title')}
           </h1>
           <p className="text-bambu-gray mt-1">
             {t('projects.subtitle')}
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="workspace-command-actions">
           <Button
             variant="secondary"
             onClick={handleImportClick}
@@ -1300,7 +1301,6 @@ export function ProjectsPage() {
           </Button>
           <Button
             onClick={() => setShowModal(true)}
-            className="sm:w-auto w-full"
             disabled={!hasPermission('projects:create')}
             title={!hasPermission('projects:create') ? t('projects.noCreatePermission') : undefined}
           >
@@ -1308,11 +1308,11 @@ export function ProjectsPage() {
             {t('projects.newProject')}
           </Button>
         </div>
-      </div>
+      </header>
 
       {/* Filter tabs */}
       <div className="flex flex-wrap items-center gap-3">
-        <div className="flex gap-1 p-1 bg-bambu-dark rounded-xl w-fit">
+        <nav className="workspace-tabs workspace-project-filters" aria-label={t('projects.title')}>
           {[
             { key: 'active', label: t('projects.statusActive'), icon: Clock },
             { key: 'completed', label: t('projects.statusCompleted'), icon: CheckCircle2 },
@@ -1322,11 +1322,8 @@ export function ProjectsPage() {
             <button
               key={key}
               onClick={() => setStatusFilter(key)}
-              className={`flex items-center gap-2 px-4 py-2 text-sm rounded-lg transition-all ${
-                statusFilter === key
-                  ? 'bg-bambu-card text-white shadow-sm'
-                  : 'text-bambu-gray hover:text-white'
-              }`}
+              type="button"
+              aria-pressed={statusFilter === key}
             >
               <Icon className="w-4 h-4" />
               <span>{label}</span>
@@ -1339,7 +1336,7 @@ export function ProjectsPage() {
               )}
             </button>
           ))}
-        </div>
+        </nav>
         {/* Only where something can actually be folded -- with no nesting under
             the current filter this would be a control that does nothing. */}
         {childrenByParent.size > 0 && (
@@ -1369,32 +1366,19 @@ export function ProjectsPage() {
           </div>
         </div>
       ) : projects?.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-20 px-4">
-          <div className="p-4 bg-bambu-dark rounded-2xl mb-4">
-            <FolderKanban className="w-12 h-12 text-bambu-gray/50" />
-          </div>
-          <h3 className="text-lg font-medium text-white mb-2">
-            {statusFilter === 'all' ? t('projects.noProjects') : t('projects.noProjectsFiltered', { status: statusFilter })}
-          </h3>
-          <p className="text-bambu-gray text-center max-w-md mb-6">
-            {statusFilter === 'all'
-              ? t('projects.createFirst')
-              : t('projects.noProjectsFilteredHelp', { status: statusFilter })
-            }
-          </p>
-          {statusFilter === 'all' && (
-            <Button
-              onClick={() => setShowModal(true)}
-              disabled={!hasPermission('projects:create')}
-              title={!hasPermission('projects:create') ? t('projects.noCreatePermission') : undefined}
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              {t('projects.createFirstButton')}
+        <WorkspaceEmpty
+          icon={FolderKanban}
+          title={statusFilter === 'all' ? t('projects.noProjects') : t('projects.noProjectsFiltered', { status: statusFilter })}
+          description={statusFilter === 'all' ? t('projects.createFirst') : t('projects.noProjectsFilteredHelp', { status: statusFilter })}
+        >
+          {statusFilter === 'all' && hasPermission('projects:create') && (
+            <Button onClick={() => setShowModal(true)}>
+              <Plus className="w-4 h-4" />{t('projects.createFirstButton')}
             </Button>
           )}
-        </div>
+        </WorkspaceEmpty>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
           {topLevel.map((project) => renderProjectTree(project, 0, new Set()))}
         </div>
       )}

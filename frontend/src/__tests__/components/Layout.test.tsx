@@ -93,13 +93,13 @@ describe('Layout', () => {
   });
 
   describe('rendering', () => {
-    it('renders the sidebar', async () => {
+    it('renders the workspace navigation', async () => {
       render(<Layout />);
 
-      // Layout renders as a flex container with sidebar
+      // The primary task links stay in the workspace header.
       await waitFor(() => {
-        const sidebar = document.querySelector('aside');
-        expect(sidebar).toBeInTheDocument();
+        const navigation = document.querySelector('.workspace-taskbar');
+        expect(navigation).toBeInTheDocument();
       });
     });
 
@@ -181,12 +181,12 @@ describe('Layout', () => {
       render(<Layout />);
 
       await waitFor(() => {
-        const sidebar = document.querySelector('aside');
-        expect(sidebar).toBeInTheDocument();
-        expect(sidebar?.querySelector('a[href="/inventory"]')).toBeInTheDocument();
+        const navigation = document.querySelector('.workspace-taskbar');
+        expect(navigation).toBeInTheDocument();
+        expect(navigation?.querySelector('a[href="/inventory"]')).toBeInTheDocument();
       });
 
-      expect(document.querySelector('aside a[href="/"]')).toBeNull();
+      expect(document.querySelector('.workspace-taskbar a[href="/"]')).toBeNull();
     });
 
     it('applies admin default sidebar hidden state with the default order', async () => {
@@ -209,13 +209,13 @@ describe('Layout', () => {
       render(<Layout />);
 
       await waitFor(() => {
-        const sidebar = document.querySelector('aside');
-        expect(sidebar).toBeInTheDocument();
-        expect(sidebar?.querySelector('a[href="/inventory"]')).toBeInTheDocument();
+        const navigation = document.querySelector('.workspace-taskbar');
+        expect(navigation).toBeInTheDocument();
+        expect(navigation?.querySelector('a[href="/inventory"]')).toBeInTheDocument();
       });
 
       await waitFor(() => {
-        expect(document.querySelector('aside a[href="/"]')).toBeNull();
+        expect(document.querySelector('.workspace-taskbar a[href="/"]')).toBeNull();
         expect(localStorage.setItem).toHaveBeenCalledWith(SIDEBAR_ORDER_KEY, JSON.stringify(['inventory', 'printers', 'settings']));
         expect(localStorage.setItem).toHaveBeenCalledWith(SIDEBAR_HIDDEN_SYSTEM_ITEMS_KEY, JSON.stringify(['printers']));
       });
@@ -229,9 +229,9 @@ describe('Layout', () => {
       render(<Layout />);
 
       await waitFor(() => {
-        expect(document.querySelector('aside a[href="/stats"]')).toBeInTheDocument();
+        expect(document.querySelector('.workspace-taskbar a[href="/stats"]')).toBeInTheDocument();
       });
-      expect(document.querySelector('aside a[href="/finance"]')).toBeNull();
+      expect(document.querySelector('.workspace-taskbar a[href="/finance"]')).toBeNull();
     });
 
     it('appears between Statistics and Settings once billing is on', async () => {
@@ -249,11 +249,11 @@ describe('Layout', () => {
       render(<Layout />);
 
       await waitFor(() => {
-        expect(document.querySelector('aside a[href="/finance"]')).toBeInTheDocument();
+        expect(document.querySelector('.workspace-taskbar a[href="/finance"]')).toBeInTheDocument();
       });
 
-      const sidebar = document.querySelector('aside');
-      const hrefs = Array.from(sidebar?.querySelectorAll('a[href]') ?? []).map((a) => a.getAttribute('href'));
+      const navigation = document.querySelector('.workspace-taskbar');
+      const hrefs = Array.from(navigation?.querySelectorAll('a[href]') ?? []).map((a) => a.getAttribute('href'));
       expect(hrefs.indexOf('/finance')).toBeGreaterThan(hrefs.indexOf('/stats'));
       expect(hrefs.indexOf('/finance')).toBeLessThan(hrefs.indexOf('/settings'));
     });
@@ -310,13 +310,13 @@ describe('Layout', () => {
       render(<Layout />);
 
       await waitFor(() => {
-        expect(document.querySelector('aside a[href="/finance"]')).toBeInTheDocument();
+        expect(document.querySelector('.workspace-taskbar a[href="/finance"]')).toBeInTheDocument();
       });
     });
 
     it('still hides Finance from that user when billing is off', async () => {
       // Waits on Notifications appearing rather than on the sidebar existing.
-      // Asserting absence the moment <aside> renders passes before the flags
+      // Asserting absence the moment navigation renders passes before the flags
       // query has even resolved, which makes the assertion prove nothing.
       asNonAdmin(['cost_centers:read_own', 'notifications:user_email']);
       server.use(
@@ -331,9 +331,9 @@ describe('Layout', () => {
       render(<Layout />);
 
       await waitFor(() => {
-        expect(document.querySelector('aside a[href="/notifications"]')).toBeInTheDocument();
+        expect(document.querySelector('.workspace-taskbar a[href="/notifications"]')).toBeInTheDocument();
       });
-      expect(document.querySelector('aside a[href="/finance"]')).toBeNull();
+      expect(document.querySelector('.workspace-taskbar a[href="/finance"]')).toBeNull();
     });
 
     it('hides Notifications from that user when user notifications are off', async () => {
@@ -356,9 +356,9 @@ describe('Layout', () => {
       // Finance appearing is the proof that the flags arrived; only then does
       // the absence of Notifications mean anything.
       await waitFor(() => {
-        expect(document.querySelector('aside a[href="/finance"]')).toBeInTheDocument();
+        expect(document.querySelector('.workspace-taskbar a[href="/finance"]')).toBeInTheDocument();
       });
-      expect(document.querySelector('aside a[href="/notifications"]')).toBeNull();
+      expect(document.querySelector('.workspace-taskbar a[href="/notifications"]')).toBeNull();
     });
 
     it('shows Notifications to that user when they are on', async () => {
@@ -375,7 +375,7 @@ describe('Layout', () => {
       render(<Layout />);
 
       await waitFor(() => {
-        expect(document.querySelector('aside a[href="/notifications"]')).toBeInTheDocument();
+        expect(document.querySelector('.workspace-taskbar a[href="/notifications"]')).toBeInTheDocument();
       });
     });
   });
@@ -416,19 +416,15 @@ describe('Layout', () => {
       Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: originalWidth });
     });
 
-    it('is on the Printers row of the sidebar, not in its footer', async () => {
+    it('places one camera launcher in the workspace header', async () => {
       render(<Layout />);
-
-      await waitFor(() => expect(document.querySelector('header')).toBeNull());
-      const aside = document.querySelector('aside')!;
-      const button = within(aside).getByRole('button', { name: 'Cameras' });
-      expect(button.closest('li')?.querySelector('a[href="/"]')).not.toBeNull();
-      expect(within(aside).getAllByRole('button', { name: 'Cameras' })).toHaveLength(1);
+      const header = await screen.findByRole('banner');
+      expect(within(header).getAllByRole('button', { name: 'Cameras' })).toHaveLength(1);
     });
 
     it('opens the camera list with the C key', async () => {
       render(<Layout />);
-      await waitFor(() => expect(document.querySelector('aside')).not.toBeNull());
+      await waitFor(() => expect(document.querySelector('.workspace-taskbar')).not.toBeNull());
 
       fireEvent.keyDown(document, { key: 'c' });
       expect(await screen.findByRole('button', { name: /X1 Carbon/ })).toBeInTheDocument();
@@ -444,7 +440,7 @@ describe('Layout', () => {
           <Layout />
         </>,
       );
-      await waitFor(() => expect(document.querySelector('aside')).not.toBeNull());
+      await waitFor(() => expect(document.querySelector('.workspace-taskbar')).not.toBeNull());
 
       fireEvent.keyDown(screen.getByRole('textbox', { name: 'search' }), { key: 'c' });
 
@@ -467,7 +463,7 @@ describe('Layout', () => {
       );
     });
 
-    it('is in the compact header, beside the bug report', async () => {
+    it('keeps the camera in the header at phone width', async () => {
       compactViewport();
       render(<Layout />);
 
@@ -658,8 +654,8 @@ describe('Layout', () => {
       render(<Layout />);
 
       await waitFor(() => {
-        const sidebar = document.querySelector('aside');
-        expect(sidebar).toBeInTheDocument();
+        const navigation = document.querySelector('.workspace-taskbar');
+        expect(navigation).toBeInTheDocument();
       });
 
       // Banner should not be present
@@ -706,8 +702,8 @@ describe('Layout', () => {
       render(<Layout />);
 
       await waitFor(() => {
-        const sidebar = document.querySelector('aside');
-        expect(sidebar).toBeInTheDocument();
+        const navigation = document.querySelector('.workspace-taskbar');
+        expect(navigation).toBeInTheDocument();
       });
 
       expect(document.body.textContent).not.toContain('Update available');
@@ -772,7 +768,7 @@ describe('Layout', () => {
       // plain `<a href="/model-sources">`. Match on the href so the test isn't
       // coupled to whatever locale string is rendered. The page was
       // MakerWorld-only until Manyfold joined it as a second tab (#1471).
-      return document.querySelector('aside a[href="/model-sources"]');
+      return document.querySelector('.workspace-taskbar a[href="/model-sources"]');
     };
 
     it('hides the Model Sources nav entry when the user has neither source permission', async () => {
@@ -786,9 +782,9 @@ describe('Layout', () => {
       await waitFor(() => {
         // Wait for the auth resolution + sidebar render. Some other nav
         // entry (Files / Archives) confirms the sidebar finished mounting.
-        const sidebar = document.querySelector('aside');
-        expect(sidebar).toBeInTheDocument();
-        expect(sidebar?.querySelector('a[href="/files"]')).toBeInTheDocument();
+        const navigation = document.querySelector('.workspace-taskbar');
+        expect(navigation).toBeInTheDocument();
+        expect(navigation?.querySelector('a[href="/files"]')).toBeInTheDocument();
       });
 
       await waitFor(() => expect(findMakerWorldNavLink()).toBeNull());
@@ -849,7 +845,7 @@ describe('Layout', () => {
     };
 
     const sidebarLink = (href: string) =>
-      document.querySelector(`aside a[href="${href}"]`);
+      document.querySelector(`.workspace-taskbar a[href="${href}"]`);
 
     it('shows Files in the sidebar when the user only has library:read_own', async () => {
       enableAuthWithUser(['library:read_own']);
@@ -857,7 +853,7 @@ describe('Layout', () => {
       render(<Layout />);
 
       await waitFor(() => {
-        expect(document.querySelector('aside')).toBeInTheDocument();
+        expect(document.querySelector('.workspace-taskbar')).toBeInTheDocument();
         expect(sidebarLink('/files')).toBeInTheDocument();
       });
     });
@@ -898,7 +894,7 @@ describe('Layout', () => {
       render(<Layout />);
 
       await waitFor(() => {
-        expect(document.querySelector('aside')).toBeInTheDocument();
+        expect(document.querySelector('.workspace-taskbar')).toBeInTheDocument();
       });
 
       expect(sidebarLink('/files')).toBeNull();
@@ -983,7 +979,7 @@ describe('Layout', () => {
       render(<Layout />);
 
       await waitFor(() => {
-        expect(document.querySelector('aside')).toBeInTheDocument();
+        expect(document.querySelector('.workspace-taskbar')).toBeInTheDocument();
       });
       expect(screen.queryByTestId('confirm-outcome-dialog')).toBeNull();
       // Nothing was consumed, so nothing is rewritten either.
@@ -1028,7 +1024,7 @@ describe('Layout', () => {
         render(<Layout />);
 
         await waitFor(() => {
-          expect(document.querySelector('aside')).toBeInTheDocument();
+          expect(document.querySelector('.workspace-taskbar')).toBeInTheDocument();
         });
         window.dispatchEvent(
           new CustomEvent('print-confirm-request', { detail: { archive_id: 42 } })
@@ -1058,7 +1054,7 @@ describe('Layout', () => {
         render(<Layout />);
 
         await waitFor(() => {
-          expect(document.querySelector('aside')).toBeInTheDocument();
+          expect(document.querySelector('.workspace-taskbar')).toBeInTheDocument();
         });
         window.dispatchEvent(
           new CustomEvent('print-confirm-request', { detail: { archive_id: 42 } })
@@ -1072,7 +1068,7 @@ describe('Layout', () => {
       render(<Layout />);
 
       await waitFor(() => {
-        expect(document.querySelector('aside')).toBeInTheDocument();
+        expect(document.querySelector('.workspace-taskbar')).toBeInTheDocument();
       });
       window.dispatchEvent(
         new CustomEvent('print-confirm-request', { detail: { archive_id: 42 } })
@@ -1092,7 +1088,7 @@ describe('Layout', () => {
       render(<Layout />);
 
       await waitFor(() => {
-        expect(document.querySelector('aside')).toBeInTheDocument();
+        expect(document.querySelector('.workspace-taskbar')).toBeInTheDocument();
       });
       window.dispatchEvent(
         new CustomEvent('print-confirm-request', { detail: { archive_id: 42, run_id: 7 } })

@@ -13,15 +13,18 @@ import { QueueTodoList } from './QueueTodoList';
 export function QueueTodoLauncher({
   className = '',
   sidebarExpanded = false,
+  placement,
 }: {
   className?: string;
+  placement?: 'header';
   /** The sidebar is open (w-64) rather than the icon rail (w-16); the panel sits beside it. */
   sidebarExpanded?: boolean;
 }) {
   const { t } = useTranslation();
   const { data } = useQueueTodo();
   const [open, setOpen] = useState(false);
-  const compactHeader = useIsSidebarCompact();
+  const isSidebarCompact = useIsSidebarCompact();
+  const compactHeader = placement === 'header' || isSidebarCompact;
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const count = data?.count ?? 0;

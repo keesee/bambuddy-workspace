@@ -185,19 +185,19 @@ export function GroupEditPage() {
   }
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto">
+    <div className="workspace-page space-y-6 max-w-5xl mx-auto">
       {/* Header */}
-      <div className="flex items-center gap-3">
+      <header className="workspace-command justify-start">
         <button
           onClick={() => navigate('/settings?tab=users')}
           className="p-2 rounded-lg hover:bg-bambu-dark-tertiary text-bambu-gray hover:text-white transition-colors"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
-        <h1 className="text-xl font-bold text-white">
+        <h1 className="workspace-title">
           {isEditing ? t('groups.editor.title') : t('groups.editor.createTitle')}
         </h1>
-      </div>
+      </header>
 
       {/* System group warning */}
       {isEditing && groupData?.is_system && (

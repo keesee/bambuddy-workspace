@@ -119,7 +119,7 @@ describe('InventoryPage — sorting by colour', () => {
     await waitFor(() => expect(dataRows().length).toBe(SPOOLS.length));
 
     // Make the Color Name column visible so the order is readable, then sort.
-    fireEvent.click(screen.getByRole('columnheader', { name: /^color$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^color$/i }));
 
     await waitFor(() => {
       // Red -> Cyan -> Brown -> the neutrals -> the spool with no colour.
@@ -135,7 +135,7 @@ describe('InventoryPage — sorting by colour', () => {
     render(<InventoryPageRouter />);
     await waitFor(() => expect(dataRows().length).toBe(SPOOLS.length));
 
-    const header = screen.getByRole('columnheader', { name: /^color$/i });
+    const header = screen.getByRole('button', { name: /^color$/i });
     fireEvent.click(header);
     await waitFor(() => expect(rowIndexOf('Red')).toBeLessThan(rowIndexOf('Black')));
 
@@ -151,7 +151,7 @@ describe('InventoryPage — sorting by colour', () => {
     const { unmount } = render(<InventoryPageRouter />);
     await waitFor(() => expect(dataRows().length).toBe(SPOOLS.length));
 
-    fireEvent.click(screen.getByRole('columnheader', { name: /^color$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^color$/i }));
     await waitFor(() =>
       expect(vi.mocked(localStorage.setItem).mock.calls.some(
         ([key, value]) => key === 'bambuddy-inventory-sort' && String(value).includes('rgba'),

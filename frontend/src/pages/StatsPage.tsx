@@ -1206,12 +1206,12 @@ export function StatsPage() {
   ];
 
   return (
-    <div className="p-4 md:p-8">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+    <div className="workspace-page">
+      <header className="workspace-command">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-white flex items-center gap-3">
-              <BarChart3 className="w-7 h-7 text-bambu-green" />
+            <h1 className="workspace-title">
+              <BarChart3 aria-hidden="true" />
               {t('stats.title')}
             </h1>
             {isRefetching && <Loader2 className="w-5 h-5 text-bambu-green animate-spin" />}
@@ -1435,7 +1435,7 @@ export function StatsPage() {
             )}
           </div>
         </div>
-      </div>
+      </header>
 
       <Dashboard
         key={dashboardKey}

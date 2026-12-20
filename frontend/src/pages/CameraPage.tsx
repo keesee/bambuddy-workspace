@@ -734,7 +734,7 @@ function CameraView({ onPoppedIn }: { onPoppedIn: () => void }) {
   return (
     <div ref={containerRef} className="min-h-screen bg-black flex flex-col">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-2 bg-bambu-dark-secondary border-b border-bambu-dark-tertiary">
+      <header className="workspace-camera-command">
         <h1 className="text-sm font-medium text-white flex items-center gap-2">
           {!openedAsWindow && (
             <button
@@ -836,7 +836,7 @@ function CameraView({ onPoppedIn }: { onPoppedIn: () => void }) {
             )}
           </button>
         </div>
-      </div>
+      </header>
 
       {/* Video area */}
       <div

@@ -670,11 +670,11 @@ export function FinancePage() {
 
   if (!canAccessFinance) {
     return (
-      <div className="p-4 md:p-8 space-y-6">
-        <div className="flex items-center gap-2">
+      <div className="workspace-page space-y-6">
+        <header className="workspace-command">
           <Wallet className="h-6 w-6 text-bambu-green" />
-          <h1 className="text-2xl font-bold text-white">{t('finance.title', 'Finance')}</h1>
-        </div>
+          <h1 className="workspace-title">{t('finance.title', 'Finance')}</h1>
+        </header>
         <div>
           <p className="text-bambu-gray mt-2 max-w-2xl">{t('finance.subtitle', 'Wallet, personal transactions, and cost centers')}</p>
         </div>
@@ -688,12 +688,12 @@ export function FinancePage() {
   }
 
   return (
-    <div className="p-4 md:p-8 space-y-8">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+    <div className="workspace-page space-y-4">
+      <header className="workspace-command">
         <div>
           <div className="flex items-center gap-2">
             <Wallet className="h-6 w-6 text-bambu-green" />
-            <h1 className="text-2xl font-bold text-white">{t('finance.title', 'Finance')}</h1>
+            <h1 className="workspace-title">{t('finance.title', 'Finance')}</h1>
           </div>
           <p className="text-bambu-gray mt-2 max-w-2xl">{t('finance.subtitle', 'Wallet, personal transactions, and cost centers')}</p>
           <p className="text-xs text-bambu-gray mt-1 max-w-2xl">
@@ -746,7 +746,7 @@ export function FinancePage() {
             </div>
           )}
         </div>
-      </div>
+      </header>
 
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         <Card>

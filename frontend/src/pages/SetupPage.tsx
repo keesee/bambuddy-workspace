@@ -4,15 +4,13 @@ import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '../api/client';
 import { useToast } from '../contexts/ToastContext';
-import { useTheme } from '../contexts/ThemeContext';
 import { useAuth } from '../contexts/AuthContext';
-import { Info } from 'lucide-react';
+import { Info, Printer } from 'lucide-react';
 
 export function SetupPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { showToast } = useToast();
-  const { mode } = useTheme();
   const { refreshAuth } = useAuth();
   const [authEnabled, setAuthEnabled] = useState(false);
   const [adminUsername, setAdminUsername] = useState('');
@@ -75,22 +73,19 @@ export function SetupPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-bambu-dark p-4">
-      <div className="max-w-md w-full space-y-8 p-8 bg-gradient-to-br from-bambu-card to-bambu-dark-secondary rounded-xl border border-bambu-dark-tertiary shadow-lg">
-        <div className="text-center">
-          <div className="flex items-center justify-center mb-6">
-            <img
-              src={mode === 'dark' ? '/img/bambuddy_logo_dark_transparent.png' : '/img/bambuddy_logo_light.png'}
-              alt="Bambuddy"
-              className="h-16"
-            />
+      <div className="workspace-auth-panel">
+        <header className="workspace-auth-heading">
+          <div className="workspace-auth-brand">
+            <span className="workspace-brand-mark"><Printer aria-hidden="true" /></span>
+            <span>Bambuddy</span>
           </div>
-          <h2 className="text-3xl font-bold text-white">
+          <h1 className="workspace-auth-title">
             {t('setup.title')}
-          </h2>
+          </h1>
           <p className="mt-2 text-sm text-bambu-gray">
             {t('setup.subtitle')}
           </p>
-        </div>
+        </header>
 
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
           <div className="space-y-4">

@@ -30,14 +30,14 @@ export function ConnectSlicerPage() {
   });
 
   return (
-    <div className="p-4 md:p-8 space-y-4 max-w-5xl">
-      <div className="flex items-start gap-3">
+    <div className="workspace-page space-y-4 max-w-5xl">
+      <header className="workspace-command justify-start">
         <MonitorSmartphone className="w-6 h-6 text-bambu-green flex-shrink-0 mt-1" />
         <div>
-          <h1 className="text-2xl font-bold text-white">{t('connectSlicer.title')}</h1>
+          <h1 className="workspace-title">{t('connectSlicer.title')}</h1>
           <p className="text-sm text-bambu-gray mt-1">{t('connectSlicer.subtitle')}</p>
         </div>
-      </div>
+      </header>
 
       {isLoading ? (
         <div className="flex justify-center py-8">

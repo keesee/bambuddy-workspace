@@ -9,6 +9,7 @@ import { useAuth } from '../contexts/AuthContext';
 
 interface SwitchbarPopoverProps {
   onClose: () => void;
+  placement?: 'up' | 'down';
 }
 
 function SwitchItem({ plug }: { plug: SmartPlug }) {
@@ -155,7 +156,7 @@ function SwitchItem({ plug }: { plug: SmartPlug }) {
   );
 }
 
-export function SwitchbarPopover({ onClose }: SwitchbarPopoverProps) {
+export function SwitchbarPopover({ onClose, placement = 'up' }: SwitchbarPopoverProps) {
   const { t } = useTranslation();
   // Fetch all smart plugs
   const { data: plugs, isLoading } = useQuery({
@@ -168,8 +169,8 @@ export function SwitchbarPopover({ onClose }: SwitchbarPopoverProps) {
 
   return (
     <div
-      className="absolute bottom-full left-0 mb-2 w-72 bg-bambu-dark-secondary border border-bambu-dark-tertiary rounded-xl shadow-xl z-50"
-      onMouseLeave={onClose}
+      className={`absolute w-72 max-w-[calc(100vw-24px)] bg-bambu-dark-secondary border border-workspace-line rounded-md shadow-xl z-50 ${placement === 'down' ? 'top-full right-0 mt-2' : 'bottom-full left-0 mb-2'}`}
+      onMouseLeave={placement === 'up' ? onClose : undefined}
     >
       {/* Header */}
       <div className="px-4 py-3 border-b border-bambu-dark-tertiary">

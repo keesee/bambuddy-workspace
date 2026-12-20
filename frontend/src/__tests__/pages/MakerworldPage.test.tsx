@@ -317,16 +317,11 @@ describe('MakerworldPage', () => {
     expect(screen.getByText('second-import.3mf')).toBeInTheDocument();
   });
 
-  it('omits the Recent imports sidebar when the feed is empty', async () => {
-    // Defensive — the CardHeader uses the same translation as a potential
-    // inline header; only the sidebar should surface "Recent imports".
+  it('explains where imports will appear when the feed is empty', async () => {
     useAuthedHandlers({ recent: [] });
     render(<MakerworldPage />);
-
-    await screen.findByRole('heading', { name: 'MakerWorld' });
-    await waitFor(() => {
-      expect(screen.queryByText(/Recent imports/i)).not.toBeInTheDocument();
-    });
+    expect(await screen.findByRole('heading', { name: 'Recent imports' })).toBeInTheDocument();
+    expect(await screen.findByText('Imported models appear here.')).toBeInTheDocument();
   });
 
   it('sanitises the design summary HTML via DOMPurify', async () => {

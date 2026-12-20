@@ -1,3 +1,4 @@
+import { WorkspaceEmpty } from '../components/WorkspaceEmpty';
 import { useState, useRef, useCallback, useMemo, useEffect, useId, lazy, Suspense, type DragEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueries, useMutation, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
@@ -239,7 +240,7 @@ function hasServerThumbnail(fileType: string): boolean {
 // output shares the gcode blue so users see at a glance that the file is
 // already sliced and ready to print (#1543).
 function fileTypeBadgeClass(fileType: string): string {
-  if (fileType === '3mf') return 'bg-bambu-green/20 text-bambu-green';
+  if (fileType === '3mf') return 'workspace-row-selected';
   if (fileType === 'gcode' || fileType === 'gcode.3mf') return 'bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-400';
   if (fileType === 'stl') return 'bg-purple-100 dark:bg-purple-500/20 text-purple-700 dark:text-purple-400';
   if (isStepType(fileType)) return 'bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400';
@@ -542,7 +543,7 @@ function FolderTargetList({ folders, rootLabel, currentId, disabledIds, disabled
             title={isExcluded ? disabledTitle : !folder.canWrite ? t('fileManager.folderNotWritable') : undefined}
             className={`w-full text-left px-3 py-2 rounded transition-colors flex items-center gap-2 ${
               value === folder.id
-                ? 'bg-bambu-green/20 text-bambu-green'
+                ? 'workspace-row-selected'
                 : disabled
                 ? 'opacity-50 cursor-not-allowed text-bambu-gray'
                 : 'hover:bg-bambu-dark text-white'
@@ -761,7 +762,7 @@ function LinkFolderModal({ folder, onClose, onLink, isLoading, t }: LinkFolderMo
                     onClick={() => setSelectedId(project.id)}
                     className={`w-full text-left px-3 py-2 rounded transition-colors flex items-center gap-2 ${
                       selectedId === project.id
-                        ? 'bg-bambu-green/20 text-bambu-green'
+                        ? 'workspace-row-selected'
                         : 'hover:bg-bambu-dark-tertiary text-white'
                     }`}
                   >
@@ -783,7 +784,7 @@ function LinkFolderModal({ folder, onClose, onLink, isLoading, t }: LinkFolderMo
                     onClick={() => setSelectedId(archive.id)}
                     className={`w-full text-left px-3 py-2 rounded transition-colors flex items-center gap-2 ${
                       selectedId === archive.id
-                        ? 'bg-bambu-green/20 text-bambu-green'
+                        ? 'workspace-row-selected'
                         : 'hover:bg-bambu-dark-tertiary text-white'
                     }`}
                   >
@@ -1077,7 +1078,7 @@ function FolderTreeItem({ folder, selectedFolderId, onSelect, onDelete, onLink, 
       <div
         className={`group flex items-center gap-1 px-2 py-1.5 rounded cursor-pointer transition-colors ${
           selectedFolderId === folder.id
-            ? 'bg-bambu-green/20 text-bambu-green'
+            ? 'workspace-row-selected'
             : 'hover:bg-bambu-dark text-white'
         } ${isOver ? FOLDER_DROP_TARGET_CLASS : ''}`}
         style={{ paddingLeft: `${8 + depth * 12}px` }}
@@ -1103,7 +1104,7 @@ function FolderTreeItem({ folder, selectedFolderId, onSelect, onDelete, onLink, 
         {isExternal ? (
           <FolderSymlink className="w-4 h-4 text-purple-600 dark:text-purple-400 flex-shrink-0" />
         ) : (
-          <FolderOpen className="w-4 h-4 text-bambu-green flex-shrink-0" />
+          <FolderOpen className="w-4 h-4 text-bambu-gray flex-shrink-0" />
         )}
         <div className="flex-1 min-w-0">
           <span className={`block text-sm ${wrapNames ? 'break-all' : 'truncate'}`} title={folder.name}>{folder.name}</span>
@@ -1738,7 +1739,7 @@ function ColumnFileRow({ file, isSelected, isHighlighted, isFocused, showModifie
       onClick={() => onSelect(file)}
       onDoubleClick={() => onOpen(file)}
       className={`group flex items-center gap-3 px-3 py-2 cursor-pointer transition-colors ${
-        isSelected ? 'bg-bambu-green/10' : 'hover:bg-bambu-dark'
+        isSelected ? 'workspace-row-selected' : 'hover:bg-bambu-dark'
       } ${isFocused ? 'ring-1 ring-inset ring-bambu-green/60' : ''}`}
       title={file.print_name || file.filename}
     >
@@ -3282,7 +3283,7 @@ export function FileManagerPage() {
 
   return (
     <div
-      className="p-4 md:p-8 min-h-[calc(100vh-64px)] lg:h-screen flex flex-col relative"
+      className="workspace-page min-h-[calc(100dvh-95px)] flex flex-col relative"
       {...dragHandlers}
     >
       {/* Drag & Drop Overlay — page-wide file upload (#1510) */}
@@ -3297,10 +3298,10 @@ export function FileManagerPage() {
       )}
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      <header className="workspace-command">
         <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-3">
-            <FolderOpen className="w-7 h-7 text-bambu-green" />
+          <h1 className="workspace-title">
+            <FolderOpen aria-hidden="true" />
             {t('fileManager.title')}
           </h1>
           <p className="text-bambu-gray mt-1">
@@ -3310,37 +3311,70 @@ export function FileManagerPage() {
         {/* Wraps: up to nine controls, which pushed the page sideways on a
             phone (#3295). Next to the title it takes only the room left over
             (flex-1 from zero), so the title is not squeezed to fit it. */}
-        <div className="flex flex-wrap items-center sm:justify-end sm:flex-1 gap-2 min-w-0">
+        <div className="workspace-command-actions">
           {/* View mode toggle */}
-          <div className="flex items-center bg-bambu-dark rounded-lg p-1">
+          <div className="workspace-segmented" role="group" aria-label={t('fileManager.title')}>
             <button
+              type="button"
               onClick={() => handleViewModeChange('grid')}
-              className={`p-1.5 rounded transition-colors ${
-                viewMode === 'grid' ? 'bg-bambu-dark-secondary text-white' : 'text-bambu-gray hover:text-white'
-              }`}
+              aria-pressed={viewMode === 'grid'}
               title={t('fileManager.gridView')}
             >
               <LayoutGrid className="w-4 h-4" />
             </button>
             <button
+              type="button"
               onClick={() => handleViewModeChange('list')}
-              className={`p-1.5 rounded transition-colors ${
-                viewMode === 'list' ? 'bg-bambu-dark-secondary text-white' : 'text-bambu-gray hover:text-white'
-              }`}
+              aria-pressed={viewMode === 'list'}
               title={t('fileManager.listView')}
             >
               <List className="w-4 h-4" />
             </button>
             <button
+              type="button"
               onClick={() => handleViewModeChange('columns')}
-              className={`p-1.5 rounded transition-colors ${
-                viewMode === 'columns' ? 'bg-bambu-dark-secondary text-white' : 'text-bambu-gray hover:text-white'
-              }`}
+              aria-pressed={viewMode === 'columns'}
               title={t('fileManager.columnsView')}
             >
               <Columns className="w-4 h-4" />
             </button>
           </div>
+          <Button
+            variant="secondary"
+            onClick={() => setShowNewFolderModal(true)}
+            disabled={!canUpload}
+            title={!hasPermission('library:upload') ? t('fileManager.noPermissionCreateFolder') : addDisabledTitle}
+          >
+            <FolderPlus className="w-4 h-4 mr-2" />
+            {t('fileManager.newFolder')}
+          </Button>
+          <details className="workspace-tools-menu workspace-file-actions"
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') {
+                event.currentTarget.open = false;
+                event.currentTarget.querySelector('summary')?.focus();
+              }
+            }}
+          >
+            <summary className="workspace-link-button">
+              <MoreVertical aria-hidden="true" />
+              {t('common.actions')}
+            </summary>
+            <div
+              className="workspace-tools-panel"
+              onClick={(event) => {
+                if ((event.target as Element).closest('button:not([disabled]), a[href]')) {
+                  const menu = event.currentTarget.closest('details');
+                  if (menu) {
+                    menu.open = false;
+                    menu.querySelector('summary')?.focus();
+                  }
+                }
+              }}
+            >
           <Button
             variant="secondary"
             onClick={() => batchThumbnailMutation.mutate()}
@@ -3362,15 +3396,6 @@ export function FileManagerPage() {
           >
             <FolderSymlink className="w-4 h-4 mr-2" />
             {t('fileManager.linkExternal')}
-          </Button>
-          <Button
-            variant="secondary"
-            onClick={() => setShowNewFolderModal(true)}
-            disabled={!canUpload}
-            title={!hasPermission('library:upload') ? t('fileManager.noPermissionCreateFolder') : addDisabledTitle}
-          >
-            <FolderPlus className="w-4 h-4 mr-2" />
-            {t('fileManager.newFolder')}
           </Button>
           <Button
             variant="secondary"
@@ -3405,6 +3430,8 @@ export function FileManagerPage() {
               )}
             </Link>
           )}
+            </div>
+          </details>
           <Button
             onClick={() => setShowUploadModal(true)}
             disabled={!canUpload}
@@ -3414,7 +3441,7 @@ export function FileManagerPage() {
             {t('common.upload')}
           </Button>
         </div>
-      </div>
+      </header>
 
       {/* Disk space warning */}
       {isDiskSpaceLow && stats && settings && (
@@ -3461,9 +3488,10 @@ export function FileManagerPage() {
       <PendingUploadsPanel />
 
       {/* Main content */}
-      <div className="flex-1 flex flex-col lg:flex-row gap-4 lg:gap-6 min-h-0">
+      <div className="flex-1 flex flex-col lg:flex-row gap-3 min-h-0">
         {/* Mobile folder selector */}
-        <div className="lg:hidden">
+        <label className="workspace-folder-select lg:hidden">
+          <FolderOpen className="w-4 h-4" aria-hidden="true" />
           <select
             value={selectedFolderId !== null ? String(selectedFolderId) : `__top:${topLevelView}`}
             onChange={(e) => {
@@ -3475,11 +3503,12 @@ export function FileManagerPage() {
                 setSelectedFolderId(parseInt(v, 10));
               }
             }}
-            className="w-full bg-bambu-dark-secondary border border-bambu-dark-tertiary rounded-lg px-3 py-2.5 text-white focus:outline-none focus:border-bambu-green"
+            aria-label={t('fileManager.folders')}
+            className="workspace-input"
           >
-            <option value="__top:internal">📁 {t('fileManager.allFiles')}</option>
+            <option value="__top:internal">{t('fileManager.allFiles')}</option>
             {folders?.some((f) => f.is_external) && (
-              <option value="__top:external">🔗 {t('fileManager.allExternal')}</option>
+              <option value="__top:external">{t('fileManager.allExternal')}</option>
             )}
             {sortedFolders && (() => {
               // Flatten folder tree for mobile selector
@@ -3495,12 +3524,12 @@ export function FileManagerPage() {
               };
               return flattenFolders(sortedFolders).map((folder) => (
                 <option key={folder.id} value={folder.id}>
-                  {'│ '.repeat(folder.depth)}📂 {folder.name} {folder.fileCount > 0 ? `(${folder.fileCount})` : ''}
+                  {'  '.repeat(folder.depth)} {folder.name} {folder.fileCount > 0 ? `(${folder.fileCount})` : ''}
                 </option>
               ));
             })()}
           </select>
-        </div>
+        </label>
 
         {/* Folder sidebar - resizable, hidden on mobile */}
         <div
@@ -3571,7 +3600,7 @@ export function FileManagerPage() {
                 }}
                 className={`text-xs px-1.5 py-0.5 rounded transition-colors ${
                   collapseFoldersByDefault
-                    ? 'bg-bambu-green/20 text-bambu-green'
+                    ? 'workspace-row-selected'
                     : 'text-bambu-gray hover:text-white hover:bg-bambu-dark'
                 }`}
                 title={collapseFoldersByDefault ? t('fileManager.expandFoldersByDefault') : t('fileManager.collapseFoldersByDefault')}
@@ -3586,7 +3615,7 @@ export function FileManagerPage() {
                 }}
                 className={`text-xs px-1.5 py-0.5 rounded transition-colors ${
                   wrapFolderNames
-                    ? 'bg-bambu-green/20 text-bambu-green'
+                    ? 'workspace-row-selected'
                     : 'text-bambu-gray hover:text-white hover:bg-bambu-dark'
                 }`}
                 title={wrapFolderNames ? t('fileManager.disableTextWrapping') : t('fileManager.enableTextWrapping')}
@@ -3604,7 +3633,7 @@ export function FileManagerPage() {
               destinationId={null}
               className={`flex items-center gap-2 px-2 py-1.5 rounded cursor-pointer transition-colors ${
                 selectedFolderId === null && topLevelView === 'internal'
-                  ? 'bg-bambu-green/20 text-bambu-green'
+                  ? 'workspace-row-selected'
                   : 'hover:bg-bambu-dark text-white'
               }`}
               onClick={() => {
@@ -3623,7 +3652,7 @@ export function FileManagerPage() {
               <div
                 className={`flex items-center gap-2 px-2 py-1.5 rounded cursor-pointer transition-colors ${
                   selectedFolderId === null && topLevelView === 'external'
-                    ? 'bg-bambu-green/20 text-bambu-green'
+                    ? 'workspace-row-selected'
                     : 'hover:bg-bambu-dark text-white'
                 }`}
                 onClick={() => {
@@ -4041,9 +4070,9 @@ export function FileManagerPage() {
                           onDragEnd={canDragFolder ? folderDrag.onDragEnd : undefined}
                           className={`group flex items-center pr-1.5 transition-colors ${
                             col.activeId === folder.id
-                              ? 'bg-bambu-green/20 text-bambu-green'
+                              ? 'workspace-row-selected'
                               : isSelectedFolder
-                                ? 'bg-bambu-green/10 text-white'
+                                ? 'workspace-row-selected'
                                 : 'text-white hover:bg-bambu-dark'
                           }`}
                         >
@@ -4068,7 +4097,7 @@ export function FileManagerPage() {
                             {folder.is_external ? (
                               <FolderSymlink className="w-5 h-5 flex-shrink-0 text-purple-600 dark:text-purple-400" />
                             ) : (
-                              <FolderOpen className="w-5 h-5 flex-shrink-0 text-bambu-green" />
+                              <FolderOpen className="w-5 h-5 flex-shrink-0 text-bambu-gray" />
                             )}
                             <span className="flex-1 truncate">{folder.name}</span>
                             {(folder.project_id || folder.archive_id) && (
@@ -4143,33 +4172,23 @@ export function FileManagerPage() {
               </div>
             </div>
           ) : files?.length === 0 ? (
-            <div className="flex-1 flex flex-col items-center justify-center">
-              <div className="p-4 bg-bambu-dark rounded-2xl mb-4">
-                <FileBox className="w-12 h-12 text-bambu-gray/50" />
-              </div>
-              <h3 className="text-lg font-medium text-white mb-2">
-                {selectedFolderId !== null
-                  ? t('fileManager.folderIsEmpty')
-                  : topLevelView === 'external'
-                    ? t('fileManager.externalIsEmpty')
-                    : t('fileManager.noFilesYet')}
-              </h3>
-              <p className="text-bambu-gray text-center max-w-md mb-6">
-                {selectedFolderId !== null
-                  ? t('fileManager.folderEmptyDescription')
-                  : topLevelView === 'external'
-                    ? t('fileManager.externalEmptyDescription')
-                    : t('fileManager.noFilesDescription')}
-              </p>
+            <WorkspaceEmpty
+              icon={FileBox}
+              title={selectedFolderId !== null
+                ? t('fileManager.folderIsEmpty')
+                : topLevelView === 'external' ? t('fileManager.externalIsEmpty') : t('fileManager.noFilesYet')}
+              description={selectedFolderId !== null
+                ? t('fileManager.folderEmptyDescription')
+                : topLevelView === 'external' ? t('fileManager.externalEmptyDescription') : t('fileManager.noFilesDescription')}
+            >
               <Button
                 onClick={() => setShowUploadModal(true)}
                 disabled={!canUpload}
                 title={!hasPermission('library:upload') ? t('fileManager.noPermissionUpload') : addDisabledTitle}
               >
-                <Plus className="w-4 h-4 mr-2" />
-                {t('fileManager.uploadFiles')}
+                <Plus className="w-4 h-4" />{t('fileManager.uploadFiles')}
               </Button>
-            </div>
+            </WorkspaceEmpty>
           ) : filteredAndSortedFiles.length === 0 ? (
             <div className="flex-1 flex flex-col items-center justify-center">
               <div className="p-4 bg-bambu-dark rounded-2xl mb-4">
@@ -4272,7 +4291,7 @@ export function FileManagerPage() {
                     data-file-id={file.id}
                     style={highlightedFileId === file.id ? HIGHLIGHT_ROW_STYLE : undefined}
                     className={`grid ${fileListGridColumns(authEnabled)} ${fileListGridMinWidth} gap-4 px-4 py-3 items-center border-b border-bambu-dark-tertiary last:border-b-0 cursor-pointer hover:bg-bambu-dark/50 transition-colors ${
-                      selectedFiles.includes(file.id) ? 'bg-bambu-green/10' : ''
+                      selectedFiles.includes(file.id) ? 'workspace-row-selected' : ''
                     }`}
                     onClick={() => handleFileSelect(file.id)}
                     // Double-click opens the preview (#2976), as in the grid.

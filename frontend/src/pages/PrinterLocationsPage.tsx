@@ -471,22 +471,22 @@ export function PrinterLocationsPage() {
   const allUngroupedSelected = ungrouped.length > 0 && ungrouped.every((p) => selectedPrinters.has(p.id));
 
   return (
-    <div className="p-4 md:p-8 pb-28">
+    <div className="workspace-page pb-28">
       <Link
         to="/"
         className="inline-flex items-center gap-1 mb-3 text-sm text-bambu-gray hover:text-white transition-colors"
       >
         <ArrowLeft className="w-4 h-4" /> {t('printers.locations.backToPrinters')}
       </Link>
-      <div className="mb-4">
+      <header className="workspace-command block">
         <div className="flex items-center gap-3 mb-1">
           <Box className="w-[25px] h-[25px] text-bambu-green" />
-          <h1 className="text-2xl font-bold text-white">{t('printers.locations.title')}</h1>
+          <h1 className="workspace-title">{t('printers.locations.title')}</h1>
         </div>
         <p className="text-sm text-bambu-gray">
           {t('printers.locations.subtitle', { grouped: groupedCount, ungrouped: ungrouped.length })}
         </p>
-      </div>
+      </header>
 
       <div className="flex flex-wrap gap-3 mb-6">
         <div className="relative flex-1 min-w-[12rem]">

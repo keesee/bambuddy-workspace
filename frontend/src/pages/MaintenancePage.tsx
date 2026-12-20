@@ -1390,12 +1390,12 @@ export function MaintenancePage() {
   const totalWarning = overview?.reduce((sum, p) => sum + p.warning_count, 0) || 0;
 
   return (
-    <div className="p-4 md:p-8">
+    <div className="workspace-page">
       {/* Header */}
-      <div className="mb-6">
-        <div className="flex items-center justify-between gap-3 flex-wrap">
-          <h1 className="text-2xl font-bold text-white flex items-center gap-3">
-            <Wrench className="w-7 h-7 text-bambu-green" />
+      <header className="workspace-command block">
+        <div className="workspace-command-actions">
+          <h1 className="workspace-title">
+            <Wrench aria-hidden="true" />
             {t('maintenance.title')}
           </h1>
           {activeTab === 'status' && hasPermission('maintenance:read') && (
@@ -1436,7 +1436,7 @@ export function MaintenancePage() {
             t('maintenance.configureSettings')
           )}
         </p>
-      </div>
+      </header>
 
       {/* Tabs */}
       <div className="flex gap-1 mb-6 border-b border-bambu-dark-tertiary">

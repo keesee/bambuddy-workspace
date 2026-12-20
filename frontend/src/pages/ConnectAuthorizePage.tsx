@@ -104,7 +104,7 @@ export function ConnectAuthorizePage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-bambu-dark p-4">
-      <div className="max-w-md w-full space-y-6 p-8 bg-gradient-to-br from-bambu-card to-bambu-dark-secondary rounded-xl border border-bambu-dark-tertiary shadow-lg">
+      <div className="workspace-auth-panel">
         {(phase.kind === 'loading' || phase.kind === 'redirecting') && (
           <div className="flex flex-col items-center gap-3 text-bambu-gray" role="status">
             <Loader2 className="w-8 h-8 animate-spin text-bambu-green" />

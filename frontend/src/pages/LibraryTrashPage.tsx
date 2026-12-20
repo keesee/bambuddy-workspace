@@ -170,7 +170,7 @@ export function LibraryTrashPage() {
   };
 
   return (
-    <div className="p-6 max-w-screen-2xl mx-auto">
+    <div className="workspace-page mx-auto">
       <div className="flex items-center gap-3 mb-4">
         <Link
           to="/files"
@@ -180,9 +180,9 @@ export function LibraryTrashPage() {
         </Link>
       </div>
 
-      <div className="flex items-start justify-between mb-6 gap-4 flex-wrap">
+      <header className="workspace-command">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+          <h1 className="workspace-title">
             {t('libraryTrash.title')}
           </h1>
           <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
@@ -201,7 +201,7 @@ export function LibraryTrashPage() {
             {t('libraryTrash.emptyTrash')}
           </Button>
         )}
-      </div>
+      </header>
 
       {isAdmin && settingsQuery.data && (
         <div className="mb-4 border border-gray-200 dark:border-gray-700 rounded-lg p-3 flex items-center gap-3 bg-gray-50 dark:bg-gray-800/40">

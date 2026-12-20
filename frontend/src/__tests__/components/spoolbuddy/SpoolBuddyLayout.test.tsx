@@ -42,6 +42,7 @@ vi.mock('../../../utils/date', () => ({
 vi.mock('lucide-react', () => {
   const Stub = (props: Record<string, unknown>) => <span {...props} />;
   return {
+    Disc3: () => <span aria-hidden="true" />,
     WifiOff: (props: Record<string, unknown>) => <span data-testid="wifi-off" {...props} />,
     // ToastProvider, brought in by SpoolBuddyLayout's useToast(), imports these.
     AlertCircle: Stub,
@@ -113,10 +114,9 @@ describe('SpoolBuddyLayout', () => {
     expect(container.firstChild).not.toBeNull();
   });
 
-  it('renders the top bar with logo', () => {
+  it('renders the kiosk name in the header', () => {
     renderLayout();
-    const img = document.querySelector('img[alt="SpoolBuddy"]');
-    expect(img).not.toBeNull();
+    expect(screen.getByText('SpoolBuddy')).toBeInTheDocument();
   });
 
   it('renders the bottom nav', () => {

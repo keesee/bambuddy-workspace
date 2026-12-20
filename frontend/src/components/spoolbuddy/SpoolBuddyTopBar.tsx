@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useQuery, useQueries } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { WifiOff } from 'lucide-react';
+import { Disc3, WifiOff } from 'lucide-react';
 import { api, type Printer } from '../../api/client';
 import { formatTimeOnly } from '../../utils/date';
 import { useUiSettings } from '../../hooks/useUiSettings';
@@ -51,10 +51,11 @@ export function SpoolBuddyTopBar({ selectedPrinterId, onPrinterChange, deviceOnl
   }, []);
 
   return (
-    <div className="h-12 bg-bambu-dark-secondary border-b border-bambu-dark-tertiary flex items-center px-3 gap-4 shrink-0">
+    <header className="workspace-kiosk-header">
       {/* Logo */}
       <div className="flex items-center shrink-0">
-        <img src="/img/spoolbuddy_logo_dark_small.png" alt="SpoolBuddy" width={113} height={28} className="h-7 w-auto" />
+        <span className="workspace-brand-mark"><Disc3 aria-hidden="true" /></span>
+        <span className="workspace-kiosk-name">SpoolBuddy</span>
       </div>
 
       {/* Printer selector - centered */}
@@ -62,7 +63,8 @@ export function SpoolBuddyTopBar({ selectedPrinterId, onPrinterChange, deviceOnl
         <select
           value={selectedPrinterId ?? ''}
           onChange={(e) => onPrinterChange(Number(e.target.value))}
-          className="bg-bambu-dark text-white text-base px-4 py-2 rounded border border-bambu-dark-tertiary focus:outline-none focus:border-bambu-green min-w-[180px]"
+          aria-label={t('nav.printers')}
+          className="workspace-kiosk-select"
         >
           {onlinePrinters.length === 0 ? (
             <option value="">{t('spoolbuddy.status.noPrinters', 'No printers online')}</option>
@@ -106,6 +108,6 @@ export function SpoolBuddyTopBar({ selectedPrinterId, onPrinterChange, deviceOnl
           {formatTimeOnly(currentTime, settings?.time_format || 'system')}
         </span>
       </div>
-    </div>
+    </header>
   );
 }

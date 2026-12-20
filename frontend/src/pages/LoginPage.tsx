@@ -4,8 +4,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
-import { useTheme } from '../contexts/ThemeContext';
-import { X, Mail, Shield, Smartphone, Key } from 'lucide-react';
+import { X, Mail, Shield, Smartphone, Key, Printer } from 'lucide-react';
 import { api, type LoginResponse, type OIDCProviderPublic, type TokenPersistence } from '../api/client';
 import { Card, CardHeader, CardContent } from '../components/Card';
 import { Button } from '../components/Button';
@@ -115,7 +114,6 @@ export function LoginPage() {
   const { t } = useTranslation();
   const { login, loginWithToken, user, loading } = useAuth();
   const { showToast } = useToast();
-  const { mode } = useTheme();
 
   // Resolve the post-login destination, preferring router state (set by
   // ProtectedRoute when it redirects an unauthed visit) over the sessionStorage
@@ -474,7 +472,7 @@ export function LoginPage() {
 
     return (
       <div className="min-h-screen flex items-center justify-center bg-bambu-dark p-4">
-        <div className="max-w-md w-full space-y-8 p-8 bg-gradient-to-br from-bambu-card to-bambu-dark-secondary rounded-xl border border-bambu-dark-tertiary shadow-lg">
+        <div className="workspace-auth-panel">
           <div className="text-center">
             <div className="flex items-center justify-center mb-4">
               <div className="w-14 h-14 rounded-full bg-bambu-green/20 flex items-center justify-center">
@@ -552,7 +550,7 @@ export function LoginPage() {
   if (step === '2fa') {
     return (
       <div className="min-h-screen flex items-center justify-center bg-bambu-dark p-4">
-        <div className="max-w-md w-full space-y-8 p-8 bg-gradient-to-br from-bambu-card to-bambu-dark-secondary rounded-xl border border-bambu-dark-tertiary shadow-lg">
+        <div className="workspace-auth-panel">
           <div className="text-center">
             <div className="flex items-center justify-center mb-4">
               <div className="w-14 h-14 rounded-full bg-bambu-green/20 flex items-center justify-center">
@@ -712,22 +710,19 @@ export function LoginPage() {
   // ---- Render: credentials step ----
   return (
     <div className="min-h-screen flex items-center justify-center bg-bambu-dark p-4">
-      <div className="max-w-md w-full space-y-8 p-8 bg-gradient-to-br from-bambu-card to-bambu-dark-secondary rounded-xl border border-bambu-dark-tertiary shadow-lg">
-        <div className="text-center">
-          <div className="flex items-center justify-center mb-6">
-            <img
-              src={mode === 'dark' ? '/img/bambuddy_logo_dark_transparent.png' : '/img/bambuddy_logo_light.png'}
-              alt="Bambuddy"
-              className="h-16"
-            />
+      <div className="workspace-auth-panel">
+        <header className="workspace-auth-heading">
+          <div className="workspace-auth-brand">
+            <span className="workspace-brand-mark"><Printer aria-hidden="true" /></span>
+            <span>Bambuddy</span>
           </div>
-          <h2 className="text-3xl font-bold text-white">
+          <h1 className="workspace-auth-title">
             {t('login.title')}
-          </h2>
+          </h1>
           <p className="mt-2 text-sm text-bambu-gray">
             {t('login.subtitle')}
           </p>
-        </div>
+        </header>
 
         {showAutologinBanner && (
           <div className="mt-6 rounded-lg border border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-200">

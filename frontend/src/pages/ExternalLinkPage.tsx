@@ -22,7 +22,7 @@ export function ExternalLinkPage() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-full">
+      <div className="flex items-center justify-center workspace-embedded-content">
         <Loader2 className="w-8 h-8 text-bambu-green animate-spin" />
       </div>
     );
@@ -30,7 +30,7 @@ export function ExternalLinkPage() {
 
   if (error || !link) {
     return (
-      <div className="flex flex-col items-center justify-center h-full gap-4 text-bambu-gray">
+      <div className="flex flex-col items-center justify-center workspace-embedded-content gap-4 text-bambu-gray">
         <AlertTriangle className="w-12 h-12" />
         <p>{t('common.linkNotFound')}</p>
       </div>
@@ -42,7 +42,7 @@ export function ExternalLinkPage() {
       ref={iframeRef}
       src={link.url}
       onLoad={sendTheme}
-      className="h-full w-full border-0"
+      className="workspace-embedded-content w-full border-0"
       style={{ colorScheme: mode }}
       title={link.name}
       sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"

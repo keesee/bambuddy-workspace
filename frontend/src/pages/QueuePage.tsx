@@ -1,3 +1,4 @@
+import { WorkspaceEmpty } from '../components/WorkspaceEmpty';
 import { useState, useMemo, useEffect, useCallback, createContext, useContext } from 'react';
 import { PreheatStartNowButton, PreheatTemperatures } from '../components/QueuePreheat';
 import { formatCountdown, preheatNoteText, preheatTimedOutText, useSoakSecondsLeft, useTickingNow } from '../utils/queuePreheat';
@@ -2954,21 +2955,21 @@ export function QueuePage() {
 
   return (
     <QueueDuplicateContext.Provider value={duplicateContext}>
-    <div className="p-4 md:p-8">
+    <div className="workspace-page">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
+      <header className="workspace-command">
         <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-3">
-            <ListOrdered className="w-7 h-7 text-bambu-green" />
+          <h1 className="workspace-title">
+            <ListOrdered aria-hidden="true" />
             {t('queue.title')}
           </h1>
           <p className="text-bambu-gray mt-1">{t('queue.subtitle')}</p>
         </div>
-      </div>
+      </header>
 
       {/* Tab strip — Active queue is the main view; History and Timeline
           live in their own tabs so the queue page stays focused. */}
-      <div className="flex gap-1 border-b border-bambu-dark-tertiary mb-6 overflow-x-auto">
+      <nav className="workspace-tabs mb-3" aria-label={t('queue.title')}>
         {([
           { id: 'queue' as const, label: t('queue.tabs.queue'), icon: Clock, count: pendingItems.length + activeItems.length },
           // #3615: same query as the To do button in the navigation, so the counts agree.
@@ -2984,24 +2985,19 @@ export function QueuePage() {
           <button
             key={id}
             onClick={() => setActiveTab(id)}
-            className={`px-4 py-2.5 text-sm flex items-center gap-2 border-b-2 -mb-px transition-colors whitespace-nowrap ${
-              activeTab === id
-                ? 'text-white border-bambu-green font-medium'
-                : 'text-bambu-gray border-transparent hover:text-white'
-            }`}
+            type="button"
+            aria-pressed={activeTab === id}
           >
             <Icon className="w-4 h-4" />
             {label}
             {count !== null && count > 0 && (
-              <span className={`text-xs px-1.5 py-0.5 rounded-full ${
-                activeTab === id ? 'bg-bambu-green/20 text-bambu-green' : 'bg-bambu-dark-tertiary text-bambu-gray'
-              }`}>
+              <span className="workspace-tab-count">
                 {count}
               </span>
             )}
           </button>
         ))}
-      </div>
+      </nav>
 
       {/* Summary Stats — about the print queue, not pipelines. */}
       {activeTab !== 'pipelines' && activeTab !== 'batches' && activeTab !== 'todo' && <QueueStatsBar
@@ -3220,13 +3216,7 @@ export function QueuePage() {
       ) : isLoading || (activeTab === 'history' && historyLoading) ? (
         <div className="text-center py-12 text-bambu-gray">{t('common.loading')}</div>
       ) : queue?.length === 0 && !historyLoading && historyTotal === 0 ? (
-        <Card className="p-12 text-center border-dashed">
-          <Calendar className="w-16 h-16 text-bambu-gray mx-auto mb-4 opacity-50" />
-          <h3 className="text-xl font-medium text-white mb-2">{t('queue.empty.title')}</h3>
-          <p className="text-bambu-gray max-w-md mx-auto">
-            {t('queue.empty.description')}
-          </p>
-        </Card>
+        <WorkspaceEmpty icon={Calendar} title={t('queue.empty.title')} description={t('queue.empty.description')} />
       ) : activeTab === 'timeline' ? (
         <QueueTimelineView
           queueItems={queue || []}

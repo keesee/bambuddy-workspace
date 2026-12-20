@@ -4066,7 +4066,7 @@ export function ArchivesPage() {
 
   return (
     <div
-      className="p-4 md:p-8 relative"
+      className="workspace-page relative"
       {...dragHandlers}
     >
       {/* Drag & Drop Overlay */}
@@ -4224,12 +4224,12 @@ export function ArchivesPage() {
         </div>
       )}
 
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+      <header className="workspace-command">
         <div>
           <div className="flex items-start gap-3">
             <div>
-              <h1 className="text-2xl font-bold text-white flex items-center gap-3">
-                <ArchiveIcon className="w-7 h-7 text-bambu-green" />
+              <h1 className="workspace-title">
+                <ArchiveIcon aria-hidden="true" />
                 {t('archives.page.title')}
               </h1>
               <p className="text-bambu-gray mt-1">
@@ -4374,7 +4374,7 @@ export function ArchivesPage() {
             </Button>
           )}
         </div>
-      </div>
+      </header>
 
       {/* View mode toggle — always visible */}
       <div className="flex items-center border border-bambu-dark-tertiary rounded-lg overflow-hidden flex-shrink-0 w-fit mb-4">
@@ -4818,7 +4818,7 @@ export function ArchivesPage() {
             ) : (
               <>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
+                  <table className="workspace-data-table">
                     <thead>
                       <tr className="border-b border-bambu-dark-tertiary text-bambu-gray text-left">
                         {visibleLogColumns.map((colId) => {
@@ -4832,7 +4832,7 @@ export function ArchivesPage() {
                               aria-sort={
                                 isActive ? (logSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'
                               }
-                              className={`px-4 py-3 font-medium ${LOG_NUMERIC_COLUMNS.has(colId) ? 'text-right' : ''}`}
+                              className={LOG_NUMERIC_COLUMNS.has(colId) ? 'text-right' : undefined}
                             >
                               {sortable ? (
                                 <button

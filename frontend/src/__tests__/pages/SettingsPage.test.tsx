@@ -480,7 +480,7 @@ describe('SettingsPage', () => {
 
       expect(localStorage.setItem).toHaveBeenCalledWith(
         SIDEBAR_ORDER_KEY,
-        JSON.stringify(['ext-7', 'printers', 'inventory', 'archives', 'queue', 'projects', 'files', 'makerworld', 'profiles', 'maintenance', 'stats', 'finance', 'notifications', 'settings']),
+        JSON.stringify(['ext-7', 'printers', 'queue', 'files', 'makerworld', 'projects', 'inventory', 'archives', 'profiles', 'maintenance', 'stats', 'finance', 'notifications', 'settings']),
       );
     });
 
@@ -522,7 +522,7 @@ describe('SettingsPage', () => {
       expect(localStorage.setItem).toHaveBeenCalledWith(SIDEBAR_HIDDEN_SYSTEM_ITEMS_KEY, JSON.stringify([]));
       expect(localStorage.setItem).toHaveBeenCalledWith(
         SIDEBAR_ORDER_KEY,
-        JSON.stringify(['printers', 'inventory', 'archives', 'queue', 'projects', 'files', 'makerworld', 'profiles', 'maintenance', 'stats', 'finance', 'notifications', 'settings', 'ext-7']),
+        JSON.stringify(['printers', 'queue', 'files', 'makerworld', 'projects', 'inventory', 'archives', 'profiles', 'maintenance', 'stats', 'finance', 'notifications', 'settings', 'ext-7']),
       );
 
       const settingsRow = screen.getAllByText('Settings')
@@ -584,12 +584,12 @@ describe('SettingsPage', () => {
       expect(JSON.parse(defaultSidebarOrderPayload!)).toEqual({
         order: [
           'printers',
-          'inventory',
-          'archives',
           'queue',
-          'projects',
           'files',
           'makerworld',
+          'projects',
+          'inventory',
+          'archives',
           'profiles',
           'maintenance',
           'stats',
@@ -2103,7 +2103,7 @@ describe('SettingsPage', () => {
       });
     });
 
-    it('highlights the active mode button with green border', async () => {
+    it('identifies the active theme mode as pressed', async () => {
       render(<SettingsPage />);
       const user = userEvent.setup();
 
@@ -2115,7 +2115,7 @@ describe('SettingsPage', () => {
 
       await waitFor(() => {
         const systemBtn = screen.getByRole('button', { name: 'System' });
-        expect(systemBtn.className).toContain('border-bambu-green');
+        expect(systemBtn).toHaveAttribute('aria-pressed', 'true');
       });
     });
 
@@ -2126,14 +2126,14 @@ describe('SettingsPage', () => {
 
       await waitFor(() => {
         const darkBtn = screen.getByRole('button', { name: 'Dark' });
-        expect(darkBtn.className).toContain('border-bambu-green');
+        expect(darkBtn).toHaveAttribute('aria-pressed', 'true');
       });
 
       const lightBtn = screen.getByRole('button', { name: 'Light' });
       await user.click(lightBtn);
 
       await waitFor(() => {
-        expect(lightBtn.className).toContain('border-bambu-green');
+        expect(lightBtn).toHaveAttribute('aria-pressed', 'true');
       });
     });
 

@@ -1629,22 +1629,22 @@ function InventoryPage({ spoolmanMode = false, spoolmanModeReady = true }: { spo
   };
 
   return (
-    <div className="p-4 md:p-8 space-y-6">
+    <div className="workspace-page space-y-6">
       {/* Header. Stacks below sm and the actions wrap (#2813): five buttons
           side by side are ~600px, and nothing in that row can shrink, so on a
           phone the header pushed past the viewport and took the whole page
           with it -- <main> is the scroll container, so everything inside it
           panned sideways. Same pattern the Statistics, Settings and Archives
           headers use, and the filter bar further down this page. */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <header className="workspace-command">
         <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-3">
-            <Package className="w-7 h-7 text-bambu-green" />
+          <h1 className="workspace-title">
+            <Package aria-hidden="true" />
             {t('inventory.title')}
           </h1>
           <p className="text-bambu-gray mt-1">{t('inventory.subtitle')}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="workspace-command-actions flex flex-wrap items-center gap-2">
           {/* CSV import/export (#1576). Operates on Bambuddy's local inventory.
               In Spoolman mode the buttons stay visible (feature parity) but are
               disabled with a hint pointing at Spoolman's own CSV export, since
@@ -1707,7 +1707,7 @@ function InventoryPage({ spoolmanMode = false, spoolmanModeReady = true }: { spo
             {t('inventory.addSpool')}
           </Button>
         </div>
-      </div>
+      </header>
 
       {qrTargetModalOpen && (
         <QrAssignTargetModal
@@ -2389,7 +2389,7 @@ function InventoryPage({ spoolmanMode = false, spoolmanModeReady = true }: { spo
         pagedItems.length > 0 ? (
           <div className="bg-bambu-dark-secondary rounded-lg overflow-hidden border border-bambu-dark-tertiary">
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <table className="workspace-data-table">
                 <thead>
                   <tr className="border-b border-bambu-dark-tertiary bg-bambu-dark-tertiary/30">
                     <th className="w-10 px-3 py-3">
@@ -2426,21 +2426,20 @@ function InventoryPage({ spoolmanMode = false, spoolmanModeReady = true }: { spo
                       return (
                         <th
                           key={colId}
-                          className={`text-left py-3 px-4 text-xs font-medium uppercase tracking-wide select-none ${colId === 'remaining' ? 'min-w-[150px]' : ''} ${
-                            sortable ? 'cursor-pointer hover:text-bambu-green transition-colors' : ''
-                          } ${isActive ? 'text-bambu-green' : 'text-bambu-gray'}`}
-                          onClick={sortable ? () => handleSort(colId) : undefined}
+                          scope="col"
+                          aria-sort={isActive ? (sortState.direction === 'asc' ? 'ascending' : 'descending') : undefined}
+                          className={colId === 'remaining' ? 'min-w-[150px]' : undefined}
                         >
-                          <span className="inline-flex items-center gap-1">
-                            {columnHeaders[colId]?.(t) ?? colId}
-                            {sortable && (
-                              isActive
+                          {sortable ? (
+                            <button type="button" className="workspace-table-sort" onClick={() => handleSort(colId)}>
+                              {columnHeaders[colId]?.(t) ?? colId}
+                              {isActive
                                 ? sortState.direction === 'asc'
-                                  ? <ArrowUp className="w-3 h-3" />
-                                  : <ArrowDown className="w-3 h-3" />
-                                : <ArrowUpDown className="w-3 h-3 opacity-30" />
-                            )}
-                          </span>
+                                  ? <ArrowUp className="w-3 h-3" aria-hidden="true" />
+                                  : <ArrowDown className="w-3 h-3" aria-hidden="true" />
+                                : <ArrowUpDown className="w-3 h-3 opacity-30" aria-hidden="true" />}
+                            </button>
+                          ) : columnHeaders[colId]?.(t) ?? colId}
                         </th>
                       );
                     })}

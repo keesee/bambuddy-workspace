@@ -1,7 +1,8 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useId, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, Loader2 } from 'lucide-react';
-import { Card, CardContent } from './Card';
+import { Card } from './Card';
+import { ScrollableModalOverlay } from './ScrollableModalOverlay';
 import { Button } from './Button';
 
 interface ConfirmModalProps {
@@ -54,6 +55,8 @@ export function ConfirmModal({
   onCancel,
 }: ConfirmModalProps) {
   const { t } = useTranslation();
+  const titleId = useId();
+  const messageId = useId();
   const resolvedConfirmText = confirmText ?? t('common.confirm');
   const resolvedCancelText = cancelText ?? t('common.cancel');
   const resolvedLoadingText = loadingText ?? t('common.loading');
@@ -66,69 +69,49 @@ export function ConfirmModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onCancel, isLoading, dismissible]);
 
-  const variantStyles = {
-    danger: {
-      icon: 'text-red-600 dark:text-red-400',
-      button: 'bg-red-500 hover:bg-red-600',
-    },
-    warning: {
-      icon: 'text-yellow-600 dark:text-yellow-400',
-      button: 'bg-yellow-500 hover:bg-yellow-600 text-black',
-    },
-    default: {
-      icon: 'text-bambu-green',
-      button: 'bg-bambu-green hover:bg-bambu-green-dark',
-    },
-  };
-
-  const styles = variantStyles[variant];
+  const iconColor = variant === 'danger' ? 'text-red-600 dark:text-red-400' : 'text-yellow-600 dark:text-yellow-400';
 
   return (
-    <div
-      className={`fixed inset-0 bg-black/50 flex items-center justify-center p-4 ${overlayZIndex ?? 'z-50'}`}
+    <ScrollableModalOverlay
+      zIndexClassName={overlayZIndex}
+      className="bg-black/50"
       onClick={isLoading || !dismissible ? undefined : onCancel}
     >
       <Card
-        className={`w-full max-w-md ${cardClassName ?? ''}`}
+        className={`workspace-confirm w-full max-w-md ${cardClassName ?? ''}`}
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        aria-describedby={messageId}
         onClick={(e: React.MouseEvent) => e.stopPropagation()}
       >
-        <CardContent className="p-6">
-          <div className="flex items-start gap-4">
-            <div className={`p-2 rounded-full bg-bambu-dark ${styles.icon}`}>
-              <AlertTriangle className="w-6 h-6" />
-            </div>
-            <div className="flex-1">
-              <h3 className="text-lg font-semibold text-white mb-2">{title}</h3>
-              <p className="text-bambu-gray text-sm whitespace-pre-line">{message}</p>
-              {children && <div className="mt-4">{children}</div>}
-            </div>
-          </div>
-          <div className="flex gap-3 mt-6">
-            <Button
-              variant={cancelVariant ?? 'secondary'}
-              onClick={onCancel}
-              className="flex-1"
-              disabled={isLoading}
-            >
-              {resolvedCancelText}
-            </Button>
-            <Button
-              onClick={onConfirm}
-              className={`flex-1 ${styles.button}`}
-              disabled={isLoading || confirmDisabled}
-            >
-              {isLoading ? (
-                <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  {resolvedLoadingText}
-                </>
-              ) : (
-                resolvedConfirmText
-              )}
-            </Button>
-          </div>
-        </CardContent>
+        <header className="workspace-confirm-heading">
+          {variant !== 'default' && <AlertTriangle className={iconColor} aria-hidden="true" />}
+          <h3 id={titleId}>{title}</h3>
+        </header>
+        <div className="workspace-confirm-body">
+          <p id={messageId} className="text-bambu-gray text-sm whitespace-pre-line">{message}</p>
+          {children && <div className="mt-4">{children}</div>}
+        </div>
+        <footer className="workspace-confirm-actions">
+          <Button variant={cancelVariant ?? 'secondary'} onClick={onCancel} disabled={isLoading}>
+            {resolvedCancelText}
+          </Button>
+          <Button
+            variant={variant === 'danger' ? 'danger' : 'primary'}
+            onClick={onConfirm}
+            className={variant === 'warning' ? 'bg-yellow-500 hover:bg-yellow-600 text-black' : undefined}
+            disabled={isLoading || confirmDisabled}
+          >
+            {isLoading ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                {resolvedLoadingText}
+              </>
+            ) : resolvedConfirmText}
+          </Button>
+        </footer>
       </Card>
-    </div>
+    </ScrollableModalOverlay>
   );
 }
