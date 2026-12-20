@@ -2498,6 +2498,22 @@ describe('QueuePage', () => {
       expect(chip).toHaveTextContent('Order #7652');
     });
 
+    it('keeps long job names and labels in the full-width mobile identity region', async () => {
+      const filename = 'fixture-production-bracket-revision-final-left.gcode.3mf';
+      const label = 'Order #7652 — Workshop left bracket';
+      server.use(...serveQueue([labelled(1, filename, label)] as MockItem[]));
+      render(<QueuePage />);
+
+      const identity = await screen.findByTestId('queue-item-identity');
+      expect(identity).toHaveClass('basis-full', 'sm:basis-auto');
+      const name = within(identity).getByText(filename);
+      expect(name).not.toHaveClass('truncate');
+      expect(name).toHaveClass('sm:truncate');
+      const labelText = within(identity).getByText(label);
+      expect(labelText).not.toHaveClass('truncate');
+      expect(labelText).toHaveClass('sm:truncate');
+    });
+
     it('filters the queue and asks the history for the same label', async () => {
       const historyLabels: (string | null)[] = [];
       server.use(

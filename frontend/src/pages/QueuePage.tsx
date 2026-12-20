@@ -898,13 +898,13 @@ function SortableQueueItem({
         <div className="sm:hidden absolute left-0 top-3 bottom-3 w-1 rounded-full bg-bambu-green" />
       )}
 
-      <div className="flex items-start sm:items-center gap-2 sm:gap-4 p-3 sm:p-4">
+      <div className="flex flex-wrap items-start gap-2 p-3 sm:flex-nowrap sm:items-center sm:gap-4 sm:p-4">
         {/* Mobile reorder arrows (#2667). The desktop drag handle is hidden on
             phones and touch-drag is unreliable there, so pending rows get
             tap-to-move up/down controls instead. Shown only below `sm`. */}
         {isPending && (onMoveUp || onMoveDown) && (
           <div
-            className="flex sm:hidden flex-col shrink-0 -my-1"
+            className="order-2 flex shrink-0 flex-col -my-1 sm:hidden"
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -969,7 +969,7 @@ function SortableQueueItem({
         {/* Thumbnail - use plate-specific thumbnail if plate_id is set */}
         <ThumbnailHoverPreview
           src={thumbnailUrl}
-          className="w-10 h-10 sm:w-14 sm:h-14 flex-shrink-0 bg-bambu-dark rounded-lg overflow-hidden"
+          className="order-2 w-10 h-10 shrink-0 bg-bambu-dark rounded-workspace overflow-hidden sm:order-none sm:w-14 sm:h-14"
         >
           {thumbnailUrl ? (
             <img src={thumbnailUrl} alt="" className="w-full h-full object-cover" />
@@ -980,44 +980,50 @@ function SortableQueueItem({
           )}
         </ThumbnailHoverPreview>
 
-        {/* Info */}
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-1">
-            <p className="text-sm sm:text-base text-white font-medium truncate">
-              {queueItemDisplayName(item, (n) => t('common.plusNMore', { count: n }))}
-              {plateLabel && ` • ${plateLabel}`}
-            </p>
-            {item.archive_id ? (
-              <Link
-                to={`/archives?highlight=${item.archive_id}`}
-                className="text-bambu-gray hover:text-bambu-green transition-colors flex-shrink-0"
-                title={t('queue.viewArchive')}
-              >
-                <ExternalLink className="w-3.5 h-3.5" />
-              </Link>
-            ) : item.library_file_id ? (
-              <Link
-                to={`/files?highlight=${item.library_file_id}`}
-                className="text-bambu-gray hover:text-bambu-green transition-colors flex-shrink-0"
-                title={t('queue.viewInFileManager')}
-              >
-                <ExternalLink className="w-3.5 h-3.5" />
-              </Link>
-            ) : null}
-            {item.label && (
-              <span
-                data-testid="queue-item-label"
-                className="flex-shrink min-w-0 truncate max-w-[160px] sm:max-w-[240px] inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] sm:text-xs bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 rounded border border-amber-300 dark:border-amber-500/30"
-                title={item.label}
-              >
-                <Tag className="w-3 h-3 flex-shrink-0" />
-                <span className="truncate">{item.label}</span>
-              </span>
-            )}
-            {item.batch_name && (
-              <span className="flex-shrink-0 px-1.5 py-0.5 text-[10px] sm:text-xs bg-cyan-100 dark:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 rounded border border-cyan-300 dark:border-cyan-500/30">
-                {item.batch_name}
-              </span>
+        {/* Mobile job identity spans the row above the thumbnail and actions. */}
+        <div data-testid="queue-item-identity" className="order-1 min-w-0 basis-full sm:order-none sm:basis-auto sm:flex-1">
+          <div className="mb-1 flex min-w-0 flex-col gap-1 sm:flex-row sm:items-center sm:gap-2">
+            <div className="flex min-w-0 items-start gap-2 sm:flex-1 sm:items-center">
+              <p className="min-w-0 flex-1 text-sm font-medium text-white [overflow-wrap:anywhere] sm:truncate sm:text-base">
+                {queueItemDisplayName(item, (n) => t('common.plusNMore', { count: n }))}
+                {plateLabel && ` • ${plateLabel}`}
+              </p>
+              {item.archive_id ? (
+                <Link
+                  to={`/archives?highlight=${item.archive_id}`}
+                  className="text-bambu-gray hover:text-bambu-green transition-colors flex-shrink-0"
+                  title={t('queue.viewArchive')}
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </Link>
+              ) : item.library_file_id ? (
+                <Link
+                  to={`/files?highlight=${item.library_file_id}`}
+                  className="text-bambu-gray hover:text-bambu-green transition-colors flex-shrink-0"
+                  title={t('queue.viewInFileManager')}
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </Link>
+              ) : null}
+            </div>
+            {(item.label || item.batch_name) && (
+              <div className="flex min-w-0 max-w-full flex-wrap items-center gap-1 sm:max-w-[50%] sm:flex-nowrap">
+                {item.label && (
+                  <span
+                    data-testid="queue-item-label"
+                    className="inline-flex max-w-full min-w-0 items-start gap-1 px-1.5 py-0.5 text-[10px] sm:max-w-[240px] sm:items-center sm:text-xs bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 rounded border border-amber-300 dark:border-amber-500/30"
+                    title={item.label}
+                  >
+                    <Tag className="mt-px h-3 w-3 shrink-0 sm:mt-0" />
+                    <span className="min-w-0 [overflow-wrap:anywhere] sm:truncate">{item.label}</span>
+                  </span>
+                )}
+                {item.batch_name && (
+                  <span className="min-w-0 max-w-full break-words px-1.5 py-0.5 text-[10px] sm:text-xs bg-cyan-100 dark:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 rounded border border-cyan-300 dark:border-cyan-500/30">
+                    {item.batch_name}
+                  </span>
+                )}
+              </div>
             )}
           </div>
 
@@ -1300,10 +1306,10 @@ function SortableQueueItem({
         </div>
 
         {/* Status badge + Actions */}
-        <div className="flex flex-col sm:flex-row items-end sm:items-center gap-2 sm:gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+        <div className="order-2 flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2 sm:order-none sm:flex-none sm:flex-nowrap sm:gap-1" onClick={(e) => e.stopPropagation()}>
           <StatusBadge status={item.status} waitingReason={item.waiting_reason} printerState={printerState} preheatStage={preheat?.stage} t={t} />
 
-          <div className="flex items-center gap-0.5 sm:gap-1">
+          <div className="flex flex-wrap items-center justify-end gap-0.5 sm:flex-nowrap sm:gap-1">
             {duplicate && canDuplicate(item) && (
               <Button
                 variant="ghost"
