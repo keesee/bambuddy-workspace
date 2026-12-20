@@ -298,7 +298,7 @@ class TestCalls:
         result = await _call(async_client, "list_printers", {}, await _key(db_session))
         assert result["isError"] is True
         text = result["content"][0]["text"]
-        assert text == "Internal server error. The details are in the Bambuddy log."
+        assert text == "Internal server error. The details are in the Print Hub log."
         assert "SELECT" not in text and "access_code" not in text
         assert "SELECT access_code" in caplog.text
 
@@ -312,7 +312,7 @@ class TestCalls:
 
         monkeypatch.setattr(printer_routes, "_serialize_printer", fail)
         result = await _call(async_client, "list_printers", {}, await _key(db_session))
-        assert result["content"][0]["text"] == "Internal server error. The details are in the Bambuddy log."
+        assert result["content"][0]["text"] == "Internal server error. The details are in the Print Hub log."
 
     async def test_a_slow_call_is_stopped_at_the_timeout(self, async_client, db_session, auth_on, monkeypatch):
         """#5: the in-process transport ignores httpx timeouts; the endpoint enforces its own."""
