@@ -3283,7 +3283,7 @@ export function FileManagerPage() {
 
   return (
     <div
-      className="workspace-page min-h-[calc(100dvh-95px)] flex flex-col relative"
+      className="workspace-page min-h-[calc(100dvh-var(--workspace-chrome-height))] flex flex-col relative"
       {...dragHandlers}
     >
       {/* Drag & Drop Overlay — page-wide file upload (#1510) */}

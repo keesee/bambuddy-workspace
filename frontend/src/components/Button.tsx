@@ -14,7 +14,7 @@ export function Button({
   ...props
 }: ButtonProps) {
   const baseStyles =
-    'inline-flex items-center justify-center font-semibold rounded-md border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-workspace-focus disabled:opacity-50 disabled:cursor-not-allowed';
+    'inline-flex items-center justify-center font-semibold rounded-workspace border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-workspace-focus disabled:opacity-50 disabled:cursor-not-allowed';
 
   const variants = {
     primary: 'border-transparent bg-workspace-action hover:bg-workspace-action-hover text-workspace-action-ink',

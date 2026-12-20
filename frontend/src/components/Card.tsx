@@ -25,7 +25,7 @@ interface CardSectionProps {
 export function Card({ children, className = '', onClick, onContextMenu, ...rest }: CardProps) {
   return (
     <div
-      className={`bg-bambu-dark-secondary rounded-[12px] border border-workspace-line card-shadow ${onClick ? 'cursor-pointer' : ''} ${className}`}
+      className={`bg-bambu-dark-secondary rounded-workspace border border-workspace-line card-shadow ${onClick ? 'cursor-pointer' : ''} ${className}`}
       onClick={onClick}
       onContextMenu={onContextMenu}
       {...rest}

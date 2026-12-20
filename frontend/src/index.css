@@ -114,6 +114,7 @@
   --color-workspace-action-hover: var(--workspace-action-hover);
   --color-workspace-action-ink: var(--workspace-action-ink);
   --color-workspace-focus: var(--workspace-focus);
+  --radius-workspace: 2px;
 }
 
 /* ============================================
@@ -184,18 +185,18 @@ html {
      palette is a dark one regardless of which background it picks. */
   color-scheme: dark;
 
-  --bg-primary: #181818;
-  --bg-secondary: #202020;
-  --bg-tertiary: #2c2c2c;
-  --text-primary: #f0f0f0;
+  --bg-primary: #151515;
+  --bg-secondary: #1f1f1f;
+  --bg-tertiary: #282828;
+  --text-primary: #eeeeee;
   --text-secondary: #c6c6c6;
   --text-muted: #acacac;
   --text-tertiary: #919191;
-  --border-color: #363636;
+  --border-color: #383838;
 
   --workspace-chrome: color-mix(in srgb, var(--bg-primary) 88%, black);
   --workspace-selection: var(--bg-tertiary);
-  --workspace-action: #e0e0e0;
+  --workspace-action: #dedede;
   --workspace-action-hover: #f1f1f1;
   --workspace-action-ink: #202a31;
   --workspace-focus: #9bbce0;
