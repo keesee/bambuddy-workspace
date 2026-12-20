@@ -492,7 +492,7 @@ export function AddNotificationModal({ provider, onClose }: AddNotificationModal
         return [
           { key: 'device_key', label: 'Device Key', placeholder: 'Your Bark device key', type: 'password', required: true },
           { key: 'server', label: 'Server URL', placeholder: 'https://api.day.app', type: 'text', required: false },
-          { key: 'group', label: 'Group', placeholder: 'Bambuddy', type: 'text', required: false },
+          { key: 'group', label: 'Group', placeholder: 'Print Hub', type: 'text', required: false },
           { key: 'sound', label: 'Sound', placeholder: 'minuet', type: 'text', required: false },
           { key: 'level', label: 'Interruption Level', type: 'select', required: false, options: [
             { value: '', label: 'Default' },

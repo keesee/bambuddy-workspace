@@ -146,7 +146,7 @@ function CameraView({ onPoppedIn }: { onPoppedIn: () => void }) {
       document.title = `${printer.name} - Camera`;
     }
     return () => {
-      document.title = 'Bambuddy';
+      document.title = 'Print Hub';
     };
   }, [printer]);
 

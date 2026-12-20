@@ -554,7 +554,7 @@ describe('GitHubRestoreModal', () => {
 
     // Not the success panel: no reload hint, no "Reload now", and the form is
     // still there so the user can retry once the backup finishes.
-    expect(screen.queryByText(/Reload Bambuddy so the restored data appears/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Reload Print Hub so the restored data appears/)).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Reload now/ })).not.toBeInTheDocument();
     expect(screen.getByLabelText('Backup commit')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Restore$/ })).toBeEnabled();

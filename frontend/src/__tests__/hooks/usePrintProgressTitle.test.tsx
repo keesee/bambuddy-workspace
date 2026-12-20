@@ -110,7 +110,7 @@ describe('usePrintProgressTitle effect', () => {
     // Replaces <title> too, so set the title after wiring the head up — the hook
     // captures document.title at mount.
     document.head.innerHTML = '<link rel="icon" href="/favicon.svg">';
-    document.title = 'Bambuddy';
+    document.title = 'Print Hub';
   });
   afterEach(() => {
     cleanup();
@@ -137,7 +137,7 @@ describe('usePrintProgressTitle effect', () => {
 
     renderHook(() => usePrintProgressTitle(), { wrapper: wrapper() });
 
-    await waitFor(() => expect(document.title).toBe('42% · Bambuddy'));
+    await waitFor(() => expect(document.title).toBe('42% · Print Hub'));
     expect(faviconHref()).toBe(RING_URL);
   });
 
@@ -150,7 +150,7 @@ describe('usePrintProgressTitle effect', () => {
 
     renderHook(() => usePrintProgressTitle(), { wrapper: wrapper() });
 
-    await waitFor(() => expect(document.title).toBe('1h 26m · Bambuddy'));
+    await waitFor(() => expect(document.title).toBe('1h 26m · Print Hub'));
     expect(faviconHref()).toBe(RING_URL);
   });
 
@@ -161,7 +161,7 @@ describe('usePrintProgressTitle effect', () => {
 
     renderHook(() => usePrintProgressTitle(), { wrapper: wrapper() });
 
-    await waitFor(() => expect(document.title).toBe('5m · Bambuddy'));
+    await waitFor(() => expect(document.title).toBe('5m · Print Hub'));
   });
 
   it.each([null, 0, -1, Number.POSITIVE_INFINITY])('falls back to percentage for an unknown ETA (%s)', async (remaining) => {
@@ -171,7 +171,7 @@ describe('usePrintProgressTitle effect', () => {
 
     renderHook(() => usePrintProgressTitle(), { wrapper: wrapper() });
 
-    await waitFor(() => expect(document.title).toBe('23% · Bambuddy'));
+    await waitFor(() => expect(document.title).toBe('23% · Print Hub'));
     expect(faviconHref()).toBe(RING_URL);
   });
 
@@ -181,12 +181,12 @@ describe('usePrintProgressTitle effect', () => {
     h.getPrinterStatus.mockResolvedValue({ state: 'RUNNING', progress: 42, remaining_time: 600 });
 
     const { rerender } = renderHook(() => usePrintProgressTitle(), { wrapper: wrapper() });
-    await waitFor(() => expect(document.title).toBe('42% · Bambuddy'));
+    await waitFor(() => expect(document.title).toBe('42% · Print Hub'));
 
     h.theme.value = { ...h.theme.value, progressInTitle: false };
     rerender();
 
-    await waitFor(() => expect(document.title).toBe('Bambuddy'));
+    await waitFor(() => expect(document.title).toBe('Print Hub'));
     expect(faviconHref()).toContain('/favicon.svg');
   });
 });

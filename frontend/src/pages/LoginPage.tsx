@@ -714,7 +714,7 @@ export function LoginPage() {
         <header className="workspace-auth-heading">
           <div className="workspace-auth-brand">
             <span className="workspace-brand-mark"><Printer aria-hidden="true" /></span>
-            <span>Bambuddy</span>
+            <span>Print Hub</span>
           </div>
           <h1 className="workspace-auth-title">
             {t('login.title')}

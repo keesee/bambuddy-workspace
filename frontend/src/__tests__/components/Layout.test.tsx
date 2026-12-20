@@ -100,6 +100,7 @@ describe('Layout', () => {
       await waitFor(() => {
         const navigation = document.querySelector('.workspace-taskbar');
         expect(navigation).toBeInTheDocument();
+        expect(screen.getByText('Print Hub')).toBeInTheDocument();
       });
     });
 

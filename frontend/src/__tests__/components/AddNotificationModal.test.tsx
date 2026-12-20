@@ -882,7 +882,7 @@ describe('AddNotificationModal — Bark provider (#1495)', () => {
       />,
     );
 
-    const groupInput = await screen.findByPlaceholderText('Bambuddy');
+    const groupInput = await screen.findByPlaceholderText('Print Hub');
     await user.type(groupInput, 'Printers');
     const levelRow = screen.getByText(/interruption level/i).closest('div')!;
     await user.selectOptions(within(levelRow).getByRole('combobox'), 'critical');

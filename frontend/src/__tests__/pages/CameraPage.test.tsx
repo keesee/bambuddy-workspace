@@ -65,7 +65,7 @@ function renderCameraPage(printerId: number, search = '', strict = false, entrie
               <ToastProvider>
                 <Routes>
                   <Route path="/cameras/:printerId" element={<CameraPage />} />
-                  <Route path="/" element={<p>Bambuddy home</p>} />
+                  <Route path="/" element={<p>Print Hub home</p>} />
                   <Route path="/printers" element={<p>printers page</p>} />
                 </Routes>
               </ToastProvider>
@@ -503,13 +503,13 @@ describe('CameraPage', () => {
         renderCameraPage(1);
         await screen.findByText('X1 Carbon');
 
-        fireEvent.click(screen.getByRole('button', { name: 'Show as an overlay in Bambuddy' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Show as an overlay in Print Hub' }));
 
         await waitFor(() => expect(close).toHaveBeenCalled());
         expect(open).toHaveBeenCalledExactlyOnceWith(1, 'X1 Carbon');
         // A tab the script cannot close says where the camera went, and its
         // stream is gone with the img.
-        expect(await screen.findByText(/This camera is now shown in Bambuddy/)).toBeInTheDocument();
+        expect(await screen.findByText(/This camera is now shown in Print Hub/)).toBeInTheDocument();
         expect(document.querySelector('img')).toBeNull();
         // The view is gone with its timers, and the backend is told this
         // viewer left even though the tab itself stays.
@@ -526,9 +526,9 @@ describe('CameraPage', () => {
       renderCameraPage(1);
       await screen.findByText('X1 Carbon');
 
-      fireEvent.click(screen.getByRole('button', { name: 'Show as an overlay in Bambuddy' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Show as an overlay in Print Hub' }));
 
-      expect(await screen.findByText('No Bambuddy tab is open to show the camera in.')).toBeInTheDocument();
+      expect(await screen.findByText('No Print Hub tab is open to show the camera in.')).toBeInTheDocument();
       expect(close).not.toHaveBeenCalled();
       expect(document.querySelector('img')).not.toBeNull();
     });
@@ -544,7 +544,7 @@ describe('CameraPage', () => {
         renderCameraPage(1);
         await screen.findByText('X1 Carbon');
 
-        fireEvent.click(screen.getByRole('button', { name: 'Show as an overlay in Bambuddy' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Show as an overlay in Print Hub' }));
 
         await waitFor(() => expect(opener).toHaveBeenCalledExactlyOnceWith(1, 'X1 Carbon'));
         expect(other).not.toHaveBeenCalled();
@@ -565,7 +565,7 @@ describe('CameraPage', () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'Back' }));
 
-      expect(await screen.findByText('Bambuddy home')).toBeInTheDocument();
+      expect(await screen.findByText('Print Hub home')).toBeInTheDocument();
     });
 
     it('goes back instead of closing itself once the camera moved to a tab', async () => {
@@ -576,9 +576,9 @@ describe('CameraPage', () => {
         renderCameraPage(1);
         await screen.findByText('X1 Carbon');
 
-        fireEvent.click(screen.getByRole('button', { name: 'Show as an overlay in Bambuddy' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Show as an overlay in Print Hub' }));
 
-        expect(await screen.findByText('Bambuddy home')).toBeInTheDocument();
+        expect(await screen.findByText('Print Hub home')).toBeInTheDocument();
         expect(open).toHaveBeenCalledExactlyOnceWith(1, 'X1 Carbon');
         expect(close).not.toHaveBeenCalled();
       } finally {
@@ -624,7 +624,7 @@ describe('CameraPage', () => {
         await screen.findByText('X1 Carbon');
 
         expect(screen.getByRole('button', { name: 'Back' })).toBeInTheDocument();
-        expect(screen.queryByRole('button', { name: 'Show as an overlay in Bambuddy' })).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Show as an overlay in Print Hub' })).toBeNull();
       } finally {
         restore();
       }

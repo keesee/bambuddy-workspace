@@ -706,7 +706,7 @@ export function Layout() {
         <div className="workspace-identity">
           <Link to="/" className="workspace-brand">
             <span className="workspace-brand-mark"><Printer aria-hidden="true" /></span>
-            <span>Bambuddy</span>
+            <span>Print Hub</span>
           </Link>
           <button
             type="button"

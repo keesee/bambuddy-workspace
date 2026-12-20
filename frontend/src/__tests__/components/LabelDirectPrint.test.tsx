@@ -297,7 +297,7 @@ describe('direct label printing in the labels dialog (#3612)', () => {
     pickTemplate('roll');
     fireEvent.click(screen.getByTestId('label-direct-print-button'));
     await waitFor(() =>
-      expect(mockShowToast).toHaveBeenCalledWith(expect.stringContaining('timed out on the way to Bambuddy'), 'error'),
+      expect(mockShowToast).toHaveBeenCalledWith(expect.stringContaining('timed out on the way to Print Hub'), 'error'),
     );
   });
 

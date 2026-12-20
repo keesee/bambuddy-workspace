@@ -36,7 +36,7 @@ export function EmailSettings() {
     smtp_security: 'starttls',
     smtp_auth_enabled: true,
     smtp_from_email: '',
-    smtp_from_name: 'BamBuddy',
+    smtp_from_name: 'Print Hub',
   });
   const [testEmail, setTestEmail] = useState('');
 
